@@ -1,0 +1,306 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Budget Management — Saku</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="fc53c424ae26d9bc===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'positive': '#55B68A',
+        'on-positive': '#101210',
+        'warning': '#E5B65D',
+        'on-warning': '#101210',
+        'negative': '#E17D78',
+        'on-negative': '#101210',
+        'outline': '#747D74',
+        'light-background': '#F6F7F4',
+        'light-on-background': '#202620',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#202620',
+        'light-surface-secondary': '#EEF1EC',
+        'light-on-surface-secondary': '#202620',
+        'light-text-secondary': '#747D74',
+        'light-accent': '#27875E',
+        'light-on-accent': '#070707',
+        'light-accent-tint': '#E6F3EC',
+        'light-on-accent-tint': '#134E35',
+        'light-outline-variant': '#DCE5DC',
+        'light-negative-tint': '#FFEDEA',
+        'light-on-negative-tint': '#93000A',
+        'light-warning-tint': '#FDF3DF',
+        'light-on-warning-tint': '#5C4008',
+        'dark-background': '#101210',
+        'dark-on-background': '#F1F3EF',
+        'dark-surface': '#191D1A',
+        'dark-on-surface': '#F1F3EF',
+        'dark-surface-secondary': '#202622',
+        'dark-on-surface-secondary': '#F1F3EF',
+        'dark-text-secondary': '#929B93',
+        'dark-accent': '#55B68A',
+        'dark-on-accent': '#101210',
+        'dark-accent-tint': '#163024',
+        'dark-on-accent-tint': '#99F5C4',
+        'dark-outline-variant': '#2A322C',
+        'dark-negative-tint': '#341B1B',
+        'dark-on-negative-tint': '#FFB4AB',
+        'dark-warning-tint': '#332914',
+        'dark-on-warning-tint': '#F9D88C',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'base': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '40px',
+        '4xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Fira Code"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.005em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.01em', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.03em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0em', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '100ms',
+        'sheet-enter': '240ms',
+        'sheet-exit': '160ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'sheet-enter': '0ms',
+        'sheet-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sheet-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
+  <div class="min-h-screen max-w-md mx-auto flex flex-col pb-4xl">
+    <!-- Status Bar -->
+    <div class="px-lg pt-md pb-xs flex items-center justify-between text-light-text-secondary dark:text-dark-text-secondary">
+      <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">09:41</span>
+      <div class="flex items-center gap-xs">
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">wifi</span>
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">battery_full</span>
+      </div>
+    </div>
+
+    <!-- Editorial Header -->
+    <header class="px-lg pt-sm pb-md flex items-end justify-between gap-md">
+      <div>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-widest text-light-text-secondary dark:text-dark-text-secondary">Allocation</span>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg font-semibold tracking-tight">Planning</h1>
+      </div>
+      <button type="button" class="inline-flex items-center gap-xs text-light-accent dark:text-dark-accent font-label text-label-md font-medium">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+        <span data-design-text-token="label-md">New</span>
+      </button>
+    </header>
+
+    <!-- Editorial Underline Sub-navigation (Folded from PlanningOverview) -->
+    <div class="px-lg mb-lg border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="grid grid-cols-2">
+        <a href="../planning-budgets/BudgetManagement.html" aria-current="page" class="py-sm text-center border-b-2 border-light-accent dark:border-dark-accent text-light-on-background dark:text-dark-on-background">
+          <span data-design-text-token="label-md" class="font-label text-label-md font-semibold">Budgets</span>
+        </a>
+        <a href="../planning-goals/SavingsGoals.html" class="py-sm text-center border-b-2 border-transparent text-light-text-secondary dark:text-dark-text-secondary hover:text-light-on-background dark:hover:text-dark-on-background">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Goals</span>
+        </a>
+      </div>
+    </div>
+
+    <main class="px-lg flex flex-col gap-xl pb-4xl">
+      <!-- December Allocation Split (Folded from PlanningOverview) -->
+      <section aria-label="December allocation split" class="grid grid-cols-2 gap-md pb-md border-b border-light-outline-variant dark:border-dark-outline-variant">
+        <div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-widest text-light-text-secondary dark:text-dark-text-secondary">Budgeted spend</span>
+          <p data-design-text-token="title-lg" class="font-title text-title-lg font-semibold tabular-nums mt-xs">RM 2,850 <span class="text-label-md font-normal text-light-text-secondary dark:text-dark-text-secondary">/ 3,100</span></p>
+        </div>
+        <div class="pl-md border-l border-light-outline-variant dark:border-dark-outline-variant">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-widest text-light-text-secondary dark:text-dark-text-secondary">Goal savings</span>
+          <p data-design-text-token="title-lg" class="font-title text-title-lg font-semibold tabular-nums text-positive mt-xs">RM 1,150</p>
+        </div>
+      </section>
+
+      <!-- Open December Budget Hero -->
+      <section class="pt-sm pb-lg border-b border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-widest text-light-text-secondary dark:text-dark-text-secondary">December · 9 days left</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-warning tabular-nums font-medium">92% used</span>
+        </div>
+        <div class="flex items-baseline justify-between gap-md">
+          <p data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile tabular-nums">RM 2,850</p>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-text-secondary dark:text-dark-text-secondary tabular-nums">of RM 3,100</p>
+        </div>
+        <div class="relative w-full h-2 rounded-full bg-light-surface-secondary dark:bg-dark-surface-secondary">
+          <div class="h-full rounded-full bg-warning" style="width: 92%"></div>
+          <span class="absolute top-1/2 -translate-y-1/2 left-[74%] w-0.5 h-3.5 bg-light-on-background dark:bg-dark-on-background opacity-60" aria-hidden="true"></span>
+        </div>
+        <p data-design-text-token="label-md" class="font-label text-label-md text-light-text-secondary dark:text-dark-text-secondary tabular-nums">RM 250.00 remaining · RM 27.78/day safe pace</p>
+      </section>
+
+      <!-- Open Hairline-Divided Category Budgets -->
+      <section class="flex flex-col gap-sm">
+        <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-widest text-light-text-secondary dark:text-dark-text-secondary">Category limits</h2>
+        <div class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant border-y border-light-outline-variant dark:border-dark-outline-variant">
+          <div class="py-base flex flex-col gap-sm">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-title-md text-warning" aria-hidden="true">restaurant</span>
+                <div>
+                  <p data-design-text-token="title-md" class="font-title text-title-md">Food &amp; Dining</p>
+                  <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary tabular-nums">RM 115.00 left · On pace</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <p data-design-text-token="title-md" class="font-title text-title-md tabular-nums">RM 385</p>
+                <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary tabular-nums">/ RM 500</p>
+              </div>
+            </div>
+            <div class="relative w-full h-1.5 rounded-full bg-light-surface-secondary dark:bg-dark-surface-secondary">
+              <div class="h-full rounded-full bg-warning" style="width: 77%"></div>
+              <span class="absolute top-1/2 -translate-y-1/2 left-[74%] w-0.5 h-3 bg-light-on-background dark:bg-dark-on-background opacity-50" aria-hidden="true"></span>
+            </div>
+          </div>
+
+          <div class="py-base flex flex-col gap-sm">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-title-md text-positive" aria-hidden="true">directions_transit</span>
+                <div>
+                  <p data-design-text-token="title-md" class="font-title text-title-md">Transport</p>
+                  <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary tabular-nums">RM 90.00 left · Healthy</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <p data-design-text-token="title-md" class="font-title text-title-md tabular-nums">RM 210</p>
+                <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary tabular-nums">/ RM 300</p>
+              </div>
+            </div>
+            <div class="relative w-full h-1.5 rounded-full bg-light-surface-secondary dark:bg-dark-surface-secondary">
+              <div class="h-full rounded-full bg-positive" style="width: 70%"></div>
+              <span class="absolute top-1/2 -translate-y-1/2 left-[74%] w-0.5 h-3 bg-light-on-background dark:bg-dark-on-background opacity-50" aria-hidden="true"></span>
+            </div>
+          </div>
+
+          <div class="py-base flex flex-col gap-sm">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-title-md text-warning" aria-hidden="true">shopping_bag</span>
+                <div>
+                  <p data-design-text-token="title-md" class="font-title text-title-md">Groceries</p>
+                  <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary tabular-nums">RM 110.00 left · 85% used</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <p data-design-text-token="title-md" class="font-title text-title-md tabular-nums">RM 640</p>
+                <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary tabular-nums">/ RM 750</p>
+              </div>
+            </div>
+            <div class="relative w-full h-1.5 rounded-full bg-light-surface-secondary dark:bg-dark-surface-secondary">
+              <div class="h-full rounded-full bg-warning" style="width: 85%"></div>
+              <span class="absolute top-1/2 -translate-y-1/2 left-[74%] w-0.5 h-3 bg-light-on-background dark:bg-dark-on-background opacity-50" aria-hidden="true"></span>
+            </div>
+          </div>
+
+          <div class="py-base pl-sm border-l-2 border-negative flex flex-col gap-sm">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-title-md text-negative" aria-hidden="true">styler</span>
+                <div>
+                  <p data-design-text-token="title-md" class="font-title text-title-md">Shopping &amp; Personal</p>
+                  <p data-design-text-token="label-sm" class="font-label text-label-sm text-negative tabular-nums">Over by RM 75.00</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <p data-design-text-token="title-md" class="font-title text-title-md tabular-nums text-negative">RM 725</p>
+                <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary tabular-nums">/ RM 650</p>
+              </div>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-light-surface-secondary dark:bg-dark-surface-secondary overflow-hidden">
+              <div class="h-full w-full rounded-full bg-negative"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Open Hairline Past Months -->
+      <section class="flex flex-col gap-sm">
+        <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-widest text-light-text-secondary dark:text-dark-text-secondary">Past months</h2>
+        <ul class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant border-y border-light-outline-variant dark:border-dark-outline-variant">
+          <li class="flex items-center justify-between py-base">
+            <span data-design-text-token="body-md" class="font-body text-body-md">November 2026</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-negative tabular-nums">RM 3,120 / RM 3,100</span>
+          </li>
+          <li class="flex items-center justify-between py-base">
+            <span data-design-text-token="body-md" class="font-body text-body-md">October 2026</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-positive tabular-nums">RM 2,940 / RM 3,100</span>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <!-- Architectural Quick-Add Action -->
+    <a href="../activity-add-transaction/AddTransaction.html" aria-label="Add transaction" class="fixed bottom-24 right-lg z-30 inline-flex items-center justify-center w-4xl h-4xl rounded-lg bg-light-accent dark:bg-dark-accent text-light-on-accent dark:text-dark-on-accent shadow-lg">
+      <span class="material-symbols-outlined text-headline-md" aria-hidden="true">add</span>
+    </a>
+
+    <!-- Refined 5-Destination Editorial Bottom Navigation -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-0 right-0 z-20 max-w-md mx-auto bg-light-background/95 dark:bg-dark-background/95 backdrop-blur-md border-t border-light-outline-variant dark:border-dark-outline-variant px-sm pt-xs pb-md">
+      <ul class="grid grid-cols-5 items-center">
+        <li><a href="../home-dashboard/MainDashboard.html" class="flex flex-col items-center gap-xs py-xs text-light-text-secondary dark:text-dark-text-secondary"><span class="w-4 h-0.5 mb-0.5" aria-hidden="true"></span><span class="material-symbols-outlined text-headline-md" aria-hidden="true">home</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span></a></li>
+        <li><a href="../activity-history/TransactionHistory.html" class="flex flex-col items-center gap-xs py-xs text-light-text-secondary dark:text-dark-text-secondary"><span class="w-4 h-0.5 mb-0.5" aria-hidden="true"></span><span class="material-symbols-outlined text-headline-md" aria-hidden="true">receipt_long</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Activity</span></a></li>
+        <li><a href="../insights-overview/InsightsOverview.html" class="flex flex-col items-center gap-xs py-xs text-light-text-secondary dark:text-dark-text-secondary"><span class="w-4 h-0.5 mb-0.5" aria-hidden="true"></span><span class="material-symbols-outlined text-headline-md" aria-hidden="true">bar_chart</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Insights</span></a></li>
+        <li><a href="../planning-budgets/BudgetManagement.html" aria-current="page" class="flex flex-col items-center gap-xs py-xs text-light-accent dark:text-dark-accent"><span class="w-4 h-0.5 rounded-full bg-light-accent dark:bg-dark-accent mb-0.5" aria-hidden="true"></span><span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">track_changes</span><span data-design-text-token="label-sm" class="font-label text-label-sm font-semibold">Planning</span></a></li>
+        <li><a href="../profile-settings/ProfileSettings.html" class="flex flex-col items-center gap-xs py-xs text-light-text-secondary dark:text-dark-text-secondary"><span class="w-4 h-0.5 mb-0.5" aria-hidden="true"></span><span class="material-symbols-outlined text-headline-md" aria-hidden="true">person</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Profile</span></a></li>
+      </ul>
+      <div class="mt-sm mx-auto w-2xl h-xs rounded-full bg-light-outline-variant dark:bg-dark-outline-variant"></div>
+    </nav>
+  </div>
+
+
+</body></html>

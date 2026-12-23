@@ -1,0 +1,258 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — Saku</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="fc53c424ae26d9bc===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'positive': '#55B68A',
+        'on-positive': '#101210',
+        'warning': '#E5B65D',
+        'on-warning': '#101210',
+        'negative': '#E17D78',
+        'on-negative': '#101210',
+        'outline': '#747D74',
+        'light-background': '#F6F7F4',
+        'light-on-background': '#202620',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#202620',
+        'light-surface-secondary': '#EEF1EC',
+        'light-on-surface-secondary': '#202620',
+        'light-text-secondary': '#747D74',
+        'light-accent': '#27875E',
+        'light-on-accent': '#070707',
+        'light-accent-tint': '#E6F3EC',
+        'light-on-accent-tint': '#134E35',
+        'light-outline-variant': '#DCE5DC',
+        'light-negative-tint': '#FFEDEA',
+        'light-on-negative-tint': '#93000A',
+        'light-warning-tint': '#FDF3DF',
+        'light-on-warning-tint': '#5C4008',
+        'dark-background': '#101210',
+        'dark-on-background': '#F1F3EF',
+        'dark-surface': '#191D1A',
+        'dark-on-surface': '#F1F3EF',
+        'dark-surface-secondary': '#202622',
+        'dark-on-surface-secondary': '#F1F3EF',
+        'dark-text-secondary': '#929B93',
+        'dark-accent': '#55B68A',
+        'dark-on-accent': '#101210',
+        'dark-accent-tint': '#163024',
+        'dark-on-accent-tint': '#99F5C4',
+        'dark-outline-variant': '#2A322C',
+        'dark-negative-tint': '#341B1B',
+        'dark-on-negative-tint': '#FFB4AB',
+        'dark-warning-tint': '#332914',
+        'dark-on-warning-tint': '#F9D88C',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'base': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '40px',
+        '4xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Fira Code"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.005em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.01em', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.03em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0em', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '100ms',
+        'sheet-enter': '240ms',
+        'sheet-exit': '160ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'sheet-enter': '0ms',
+        'sheet-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sheet-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
+  <div class="min-h-screen max-w-md mx-auto flex flex-col justify-between px-lg pb-2xl">
+    <div>
+      <div class="pt-md pb-xs flex items-center justify-between text-light-text-secondary dark:text-dark-text-secondary">
+        <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">09:41</span>
+        <div class="flex items-center gap-xs">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">signal_cellular_alt</span>
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">wifi</span>
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">battery_full</span>
+        </div>
+      </div>
+
+      <header class="py-md flex items-center justify-between gap-md">
+        <a href="../onboarding-preferences/FinancialPreferences.html" aria-label="Back" class="inline-flex items-center justify-center w-3xl h-3xl rounded-md border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface dark:hover:bg-dark-surface">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex items-center gap-xs flex-1 px-md">
+          <span class="flex-1 h-0.5 bg-light-accent dark:bg-dark-accent"></span>
+          <span class="flex-1 h-0.5 bg-light-accent dark:bg-dark-accent"></span>
+          <span class="flex-1 h-0.5 bg-light-accent dark:bg-dark-accent"></span>
+        </div>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums text-light-text-secondary dark:text-dark-text-secondary">03 / 03</span>
+      </header>
+
+      <div class="py-base flex flex-col gap-xs">
+        <p data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-widest text-light-text-secondary dark:text-dark-text-secondary">First account &amp; baselines</p>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg font-semibold tracking-tight">Add your first account</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-text-secondary dark:text-dark-text-secondary">Create a local account and optionally set your monthly baselines.</p>
+      </div>
+
+      <main class="flex flex-col gap-xl pt-sm">
+        <!-- Account Name (Hairline Underline Input) -->
+        <label class="flex flex-col gap-xs border-b border-light-outline-variant dark:border-dark-outline-variant pb-xs focus-within:border-light-accent dark:focus-within:border-dark-accent">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-light-text-secondary dark:text-dark-text-secondary">Account name</span>
+          <input type="text" value="Maybank Savings" class="w-full bg-transparent border-0 p-0 py-xs text-title-md font-medium text-light-on-background dark:text-dark-on-background focus:ring-0 focus:outline-none">
+        </label>
+
+        <!-- Account Type -->
+        <div class="flex flex-col gap-sm">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-light-text-secondary dark:text-dark-text-secondary">Account type</span>
+          <div class="grid grid-cols-2 gap-sm">
+            <button type="button" aria-pressed="true" class="p-md rounded-md bg-light-surface dark:bg-dark-surface border-2 border-light-accent dark:border-dark-accent text-light-on-surface dark:text-dark-on-surface flex items-center gap-sm">
+              <span class="material-symbols-outlined text-title-md text-light-accent dark:text-dark-accent" aria-hidden="true">account_balance</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md font-semibold">Bank</span>
+            </button>
+            <button type="button" aria-pressed="false" class="p-md rounded-md border border-light-outline-variant dark:border-dark-outline-variant text-light-text-secondary dark:text-dark-text-secondary flex items-center gap-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">qr_code_2</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">eWallet</span>
+            </button>
+            <button type="button" aria-pressed="false" class="p-md rounded-md border border-light-outline-variant dark:border-dark-outline-variant text-light-text-secondary dark:text-dark-text-secondary flex items-center gap-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">payments</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Cash</span>
+            </button>
+            <button type="button" aria-pressed="false" class="p-md rounded-md border border-light-outline-variant dark:border-dark-outline-variant text-light-text-secondary dark:text-dark-text-secondary flex items-center gap-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">credit_card</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Credit card</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Starting Balance (Prominent Editorial Numeric Field) -->
+        <label class="flex flex-col gap-xs border-b border-light-outline-variant dark:border-dark-outline-variant pb-xs focus-within:border-light-accent dark:focus-within:border-dark-accent">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-light-text-secondary dark:text-dark-text-secondary">Starting balance (MYR)</span>
+          <div class="flex items-baseline gap-sm py-xs">
+            <span class="font-title text-title-md text-light-text-secondary dark:text-dark-text-secondary">RM</span>
+            <input type="text" inputmode="decimal" value="12,450.00" class="w-full bg-transparent border-0 p-0 font-display text-headline-lg font-semibold tabular-nums text-light-on-background dark:text-dark-on-background focus:ring-0 focus:outline-none">
+          </div>
+        </label>
+
+        <!-- Icon & Colour -->
+        <div class="flex items-center justify-between py-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider text-light-text-secondary dark:text-dark-text-secondary">Colour mark</span>
+          <div class="flex items-center gap-md">
+            <button type="button" aria-label="Emerald" class="w-2xl h-2xl rounded-full bg-light-accent dark:bg-dark-accent ring-2 ring-offset-2 ring-offset-light-background dark:ring-offset-dark-background ring-light-accent dark:ring-dark-accent"></button>
+            <button type="button" aria-label="Amber" class="w-2xl h-2xl rounded-full bg-warning"></button>
+            <button type="button" aria-label="Coral" class="w-2xl h-2xl rounded-full bg-negative"></button>
+            <button type="button" aria-label="Slate" class="w-2xl h-2xl rounded-full bg-light-text-secondary dark:bg-dark-text-secondary"></button>
+          </div>
+        </div>
+
+        <!-- Optional Baselines (Folded from InitialSetup) -->
+        <section aria-label="Optional baselines" class="pt-lg border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-md">
+          <div class="flex items-baseline justify-between gap-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-widest text-light-text-secondary dark:text-dark-text-secondary">Optional baselines</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary">Editable anytime</span>
+          </div>
+
+          <div class="divide-y divide-light-outline-variant/60 dark:divide-dark-outline-variant/60">
+            <label class="py-sm flex items-center justify-between gap-md">
+              <div>
+                <span data-design-text-token="body-md" class="font-body text-body-md font-medium block">Monthly income</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary">Cash-flow baseline</span>
+              </div>
+              <div class="flex items-baseline gap-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary">RM</span>
+                <input type="text" inputmode="decimal" value="4,000.00" class="w-24 text-right bg-transparent border-0 p-0 font-title text-title-md font-semibold tabular-nums text-light-on-background dark:text-dark-on-background focus:ring-0 focus:outline-none">
+              </div>
+            </label>
+
+            <label class="py-sm flex items-center justify-between gap-md">
+              <div>
+                <span data-design-text-token="body-md" class="font-body text-body-md font-medium block">First budget</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary">Food &amp; Dining</span>
+              </div>
+              <div class="flex items-baseline gap-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary">RM</span>
+                <input type="text" inputmode="decimal" value="500.00" class="w-24 text-right bg-transparent border-0 p-0 font-title text-title-md font-semibold tabular-nums text-light-on-background dark:text-dark-on-background focus:ring-0 focus:outline-none">
+              </div>
+            </label>
+
+            <label class="py-sm flex items-center justify-between gap-md">
+              <div>
+                <span data-design-text-token="body-md" class="font-body text-body-md font-medium block">Savings goal</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary">Emergency fund</span>
+              </div>
+              <div class="flex items-baseline gap-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary">RM</span>
+                <input type="text" inputmode="decimal" value="3,000.00" class="w-24 text-right bg-transparent border-0 p-0 font-title text-title-md font-semibold tabular-nums text-light-on-background dark:text-dark-on-background focus:ring-0 focus:outline-none">
+              </div>
+            </label>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer class="flex flex-col gap-md pt-xl">
+      <a href="../home-dashboard/MainDashboard.html" class="inline-flex items-center justify-between min-h-4xl px-lg py-md rounded-md bg-light-accent dark:bg-dark-accent text-light-on-accent dark:text-dark-on-accent font-label text-label-lg font-semibold w-full">
+        <span data-design-text-token="label-lg">Create account &amp; enter</span>
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+      </a>
+      <a href="../home-dashboard/MainDashboard.html" class="text-center py-xs text-light-text-secondary dark:text-dark-text-secondary hover:text-light-on-background dark:hover:text-dark-on-background">
+        <span data-design-text-token="label-md" class="font-label text-label-md">Skip baselines for now</span>
+      </a>
+      <div class="mx-auto w-2xl h-xs rounded-full bg-light-outline-variant dark:bg-dark-outline-variant"></div>
+    </footer>
+  </div>
+
+
+</body></html>

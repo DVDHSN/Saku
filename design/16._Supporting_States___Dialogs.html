@@ -1,0 +1,192 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Supporting States &amp; Dialogs — Saku</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="fc53c424ae26d9bc===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'positive': '#55B68A',
+        'on-positive': '#101210',
+        'warning': '#E5B65D',
+        'on-warning': '#101210',
+        'negative': '#E17D78',
+        'on-negative': '#101210',
+        'outline': '#747D74',
+        'light-background': '#F6F7F4',
+        'light-on-background': '#202620',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#202620',
+        'light-surface-secondary': '#EEF1EC',
+        'light-on-surface-secondary': '#202620',
+        'light-text-secondary': '#747D74',
+        'light-accent': '#27875E',
+        'light-on-accent': '#070707',
+        'light-accent-tint': '#E6F3EC',
+        'light-on-accent-tint': '#134E35',
+        'light-outline-variant': '#DCE5DC',
+        'light-negative-tint': '#FFEDEA',
+        'light-on-negative-tint': '#93000A',
+        'light-warning-tint': '#FDF3DF',
+        'light-on-warning-tint': '#5C4008',
+        'dark-background': '#101210',
+        'dark-on-background': '#F1F3EF',
+        'dark-surface': '#191D1A',
+        'dark-on-surface': '#F1F3EF',
+        'dark-surface-secondary': '#202622',
+        'dark-on-surface-secondary': '#F1F3EF',
+        'dark-text-secondary': '#929B93',
+        'dark-accent': '#55B68A',
+        'dark-on-accent': '#101210',
+        'dark-accent-tint': '#163024',
+        'dark-on-accent-tint': '#99F5C4',
+        'dark-outline-variant': '#2A322C',
+        'dark-negative-tint': '#341B1B',
+        'dark-on-negative-tint': '#FFB4AB',
+        'dark-warning-tint': '#332914',
+        'dark-on-warning-tint': '#F9D88C',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'base': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '40px',
+        '4xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Fira Code"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.005em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.01em', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.03em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0em', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '100ms',
+        'sheet-enter': '240ms',
+        'sheet-exit': '160ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'sheet-enter': '0ms',
+        'sheet-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sheet-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
+  <div class="min-h-screen max-w-md mx-auto flex flex-col px-lg pb-2xl">
+    <!-- Status Bar -->
+    <div class="pt-md pb-xs flex items-center justify-between text-light-text-secondary dark:text-dark-text-secondary">
+      <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">09:41</span>
+      <div class="flex items-center gap-xs">
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">wifi</span>
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">battery_full</span>
+      </div>
+    </div>
+
+    <!-- Minimal Header -->
+    <header class="py-md flex items-center gap-sm">
+      <a href="../profile-settings/ProfileSettings.html" aria-label="Back to Profile" class="inline-flex items-center justify-center w-3xl h-3xl -ml-xs text-light-on-background dark:text-dark-on-background">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+      </a>
+      <div>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-widest text-light-text-secondary dark:text-dark-text-secondary">System</span>
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md">States &amp; dialogs</h1>
+      </div>
+    </header>
+
+    <main class="flex flex-col gap-xl mt-sm">
+      <!-- Open Empty State -->
+      <section class="py-lg border-y border-light-outline-variant dark:border-dark-outline-variant text-center flex flex-col items-center gap-sm">
+        <span class="material-symbols-outlined text-headline-lg text-light-text-secondary dark:text-dark-text-secondary" aria-hidden="true">receipt_long</span>
+        <h2 data-design-text-token="title-md" class="font-title text-title-md">No matching transactions</h2>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-balance text-light-text-secondary dark:text-dark-text-secondary">Try clearing your category filter or adding a new entry.</p>
+        <button type="button" class="mt-xs text-light-accent dark:text-dark-accent font-label text-label-md font-medium">
+          <span data-design-text-token="label-md">Clear filters →</span>
+        </button>
+      </section>
+
+      <!-- Left-Accented Error Callout -->
+      <section class="pl-md border-l-2 border-negative py-xs flex items-start justify-between gap-md">
+        <div>
+          <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-negative font-semibold">CSV parsing failed</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-text-secondary dark:text-dark-text-secondary mt-xs">Row 14 has an invalid date format. Expected DD/MM/YYYY.</p>
+        </div>
+        <button type="button" class="text-negative font-label text-label-md font-semibold shrink-0">
+          <span data-design-text-token="label-md">Retry</span>
+        </button>
+      </section>
+
+      <!-- Open Loading Skeleton State -->
+      <section class="py-md border-y border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-sm">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-widest text-light-text-secondary dark:text-dark-text-secondary">Loading analytics…</span>
+        <div class="h-lg w-2/3 rounded-sm bg-light-surface-secondary dark:bg-dark-surface-secondary animate-pulse"></div>
+        <div class="h-md w-full rounded-sm bg-light-surface-secondary dark:bg-dark-surface-secondary animate-pulse"></div>
+      </section>
+
+      <!-- Single Elevated Anchor: Confirmation Dialog -->
+      <section class="p-lg rounded-xl bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-md">
+        <div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-widest text-warning">Conflict detected</span>
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg mt-xs">Resolve import conflict</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-text-secondary dark:text-dark-text-secondary mt-xs">Jaya Grocer Bangsar (-RM 142.80 on 22 Dec) matches an existing entry.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-sm">
+          <button type="button" class="min-h-4xl px-base py-sm rounded-md border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md">
+            <span data-design-text-token="label-md">Keep existing</span>
+          </button>
+          <button type="button" class="min-h-4xl px-base py-sm rounded-md bg-light-accent dark:bg-dark-accent text-light-on-accent dark:text-dark-on-accent font-label text-label-md font-semibold">
+            <span data-design-text-token="label-md">Import both</span>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>

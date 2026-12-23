@@ -1,0 +1,6 @@
+{
+  "name": "Saku",
+  "description": "Calm, private, 100% offline personal finance app for Malaysian Ringgit (MYR) with local ledger, budgeting, savings goals, analytics, CSV import/export, and encrypted backups.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

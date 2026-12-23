@@ -1,0 +1,254 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Savings Goals — Saku</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="fc53c424ae26d9bc===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'positive': '#55B68A',
+        'on-positive': '#101210',
+        'warning': '#E5B65D',
+        'on-warning': '#101210',
+        'negative': '#E17D78',
+        'on-negative': '#101210',
+        'outline': '#747D74',
+        'light-background': '#F6F7F4',
+        'light-on-background': '#202620',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#202620',
+        'light-surface-secondary': '#EEF1EC',
+        'light-on-surface-secondary': '#202620',
+        'light-text-secondary': '#747D74',
+        'light-accent': '#27875E',
+        'light-on-accent': '#070707',
+        'light-accent-tint': '#E6F3EC',
+        'light-on-accent-tint': '#134E35',
+        'light-outline-variant': '#DCE5DC',
+        'light-negative-tint': '#FFEDEA',
+        'light-on-negative-tint': '#93000A',
+        'light-warning-tint': '#FDF3DF',
+        'light-on-warning-tint': '#5C4008',
+        'dark-background': '#101210',
+        'dark-on-background': '#F1F3EF',
+        'dark-surface': '#191D1A',
+        'dark-on-surface': '#F1F3EF',
+        'dark-surface-secondary': '#202622',
+        'dark-on-surface-secondary': '#F1F3EF',
+        'dark-text-secondary': '#929B93',
+        'dark-accent': '#55B68A',
+        'dark-on-accent': '#101210',
+        'dark-accent-tint': '#163024',
+        'dark-on-accent-tint': '#99F5C4',
+        'dark-outline-variant': '#2A322C',
+        'dark-negative-tint': '#341B1B',
+        'dark-on-negative-tint': '#FFB4AB',
+        'dark-warning-tint': '#332914',
+        'dark-on-warning-tint': '#F9D88C',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'base': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '40px',
+        '4xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Fira Code"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.005em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.01em', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.03em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0em', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '100ms',
+        'sheet-enter': '240ms',
+        'sheet-exit': '160ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'sheet-enter': '0ms',
+        'sheet-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sheet-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
+  <div class="min-h-screen max-w-md mx-auto flex flex-col pb-4xl">
+    <!-- Status Bar -->
+    <div class="px-lg pt-md pb-xs flex items-center justify-between text-light-text-secondary dark:text-dark-text-secondary">
+      <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">09:41</span>
+      <div class="flex items-center gap-xs">
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">wifi</span>
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">battery_full</span>
+      </div>
+    </div>
+
+    <!-- Editorial Header -->
+    <header class="px-lg pt-sm pb-md flex items-end justify-between gap-md">
+      <div>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-widest text-light-text-secondary dark:text-dark-text-secondary">Allocation</span>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg font-semibold tracking-tight">Planning</h1>
+      </div>
+      <button type="button" class="inline-flex items-center gap-xs text-light-accent dark:text-dark-accent font-label text-label-md font-medium">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+        <span data-design-text-token="label-md">New</span>
+      </button>
+    </header>
+
+    <!-- Editorial Underline Sub-navigation -->
+    <div class="px-lg mb-lg border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="grid grid-cols-2">
+        <a href="../planning-budgets/BudgetManagement.html" class="py-sm text-center border-b-2 border-transparent text-light-text-secondary dark:text-dark-text-secondary hover:text-light-on-background dark:hover:text-dark-on-background">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Budgets</span>
+        </a>
+        <a href="../planning-goals/SavingsGoals.html" aria-current="page" class="py-sm text-center border-b-2 border-light-accent dark:border-dark-accent text-light-on-background dark:text-dark-on-background">
+          <span data-design-text-token="label-md" class="font-label text-label-md font-semibold">Goals</span>
+        </a>
+      </div>
+    </div>
+
+    <main class="px-lg flex flex-col gap-xl pb-4xl">
+      <!-- Open Total Saved Hero -->
+      <section class="pt-sm pb-lg border-b border-light-outline-variant dark:border-dark-outline-variant flex items-baseline justify-between gap-md">
+        <div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-widest text-light-text-secondary dark:text-dark-text-secondary">Total allocated · 3 goals</span>
+          <p data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile tabular-nums mt-xs">RM 8,150<span class="text-headline-md text-light-text-secondary dark:text-dark-text-secondary">.00</span></p>
+        </div>
+        <span data-design-text-token="label-md" class="font-label text-label-md text-positive tabular-nums">+RM 1,150 / mo</span>
+      </section>
+
+      <!-- Single Elevated Anchor: Priority Goal -->
+      <article class="p-lg rounded-lg bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-md">
+        <div class="flex items-center justify-between gap-md">
+          <div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-widest text-positive">Priority reserve</span>
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg mt-xs">Emergency fund</h2>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary mt-0.5">Est. completion: Mar 2027 · RM 350/mo</p>
+          </div>
+          <div class="relative w-14 h-14 shrink-0 flex items-center justify-center">
+            <svg viewBox="0 0 56 56" class="w-full h-full -rotate-90">
+              <circle cx="28" cy="28" r="22" fill="none" stroke="currentColor" class="text-light-surface-secondary dark:text-dark-surface-secondary" stroke-width="4.5"></circle>
+              <circle cx="28" cy="28" r="22" fill="none" stroke="#55B68A" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="138.23" stroke-dashoffset="48.38"></circle>
+            </svg>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm font-semibold tabular-nums absolute">65%</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+          <span data-design-text-token="body-md" class="font-body text-body-md tabular-nums">RM 1,950 <span class="text-light-text-secondary dark:text-dark-text-secondary">/ RM 3,000</span></span>
+          <button type="button" class="text-light-accent dark:text-dark-accent font-label text-label-md font-semibold">Contribute →</button>
+        </div>
+      </article>
+
+      <!-- Open Hairline-Divided Other Goals -->
+      <section class="flex flex-col gap-sm">
+        <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-widest text-light-text-secondary dark:text-dark-text-secondary">Active milestones</h2>
+        <div class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant border-y border-light-outline-variant dark:border-dark-outline-variant">
+          <div class="py-lg flex flex-col gap-sm">
+            <div class="flex items-center justify-between gap-md">
+              <div class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-title-md text-light-text-secondary dark:text-dark-text-secondary" aria-hidden="true">laptop_mac</span>
+                <div>
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md">MacBook Air upgrade</h3>
+                  <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary">Est. May 2027 · RM 400/mo</p>
+                </div>
+              </div>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-positive tabular-nums">73%</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-light-surface-secondary dark:bg-dark-surface-secondary overflow-hidden">
+              <div class="h-full rounded-full bg-positive" style="width: 73%"></div>
+            </div>
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">RM 3,800 <span class="text-light-text-secondary dark:text-dark-text-secondary">/ RM 5,200</span></span>
+              <button type="button" class="text-light-accent dark:text-dark-accent font-label text-label-sm">Contribute</button>
+            </div>
+          </div>
+
+          <div class="py-lg flex flex-col gap-sm">
+            <div class="flex items-center justify-between gap-md">
+              <div class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-title-md text-light-text-secondary dark:text-dark-text-secondary" aria-hidden="true">flight_takeoff</span>
+                <div>
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md">Kyoto autumn trip</h3>
+                  <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary">Est. Oct 2027 · RM 400/mo</p>
+                </div>
+              </div>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-warning tabular-nums">40%</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-light-surface-secondary dark:bg-dark-surface-secondary overflow-hidden">
+              <div class="h-full rounded-full bg-warning" style="width: 40%"></div>
+            </div>
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">RM 2,400 <span class="text-light-text-secondary dark:text-dark-text-secondary">/ RM 6,000</span></span>
+              <button type="button" class="text-light-accent dark:text-dark-accent font-label text-label-sm">Contribute</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Architectural Quick-Add Action -->
+    <a href="../activity-add-transaction/AddTransaction.html" aria-label="Add transaction" class="fixed bottom-24 right-lg z-30 inline-flex items-center justify-center w-4xl h-4xl rounded-lg bg-light-accent dark:bg-dark-accent text-light-on-accent dark:text-dark-on-accent shadow-lg">
+      <span class="material-symbols-outlined text-headline-md" aria-hidden="true">add</span>
+    </a>
+
+    <!-- Refined 5-Destination Editorial Bottom Navigation -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-0 right-0 z-20 max-w-md mx-auto bg-light-background/95 dark:bg-dark-background/95 backdrop-blur-md border-t border-light-outline-variant dark:border-dark-outline-variant px-sm pt-xs pb-md">
+      <ul class="grid grid-cols-5 items-center">
+        <li><a href="../home-dashboard/MainDashboard.html" class="flex flex-col items-center gap-xs py-xs text-light-text-secondary dark:text-dark-text-secondary"><span class="w-4 h-0.5 mb-0.5" aria-hidden="true"></span><span class="material-symbols-outlined text-headline-md" aria-hidden="true">home</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span></a></li>
+        <li><a href="../activity-history/TransactionHistory.html" class="flex flex-col items-center gap-xs py-xs text-light-text-secondary dark:text-dark-text-secondary"><span class="w-4 h-0.5 mb-0.5" aria-hidden="true"></span><span class="material-symbols-outlined text-headline-md" aria-hidden="true">receipt_long</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Activity</span></a></li>
+        <li><a href="../insights-overview/InsightsOverview.html" class="flex flex-col items-center gap-xs py-xs text-light-text-secondary dark:text-dark-text-secondary"><span class="w-4 h-0.5 mb-0.5" aria-hidden="true"></span><span class="material-symbols-outlined text-headline-md" aria-hidden="true">bar_chart</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Insights</span></a></li>
+        <li><a href="../planning-budgets/BudgetManagement.html" aria-current="page" class="flex flex-col items-center gap-xs py-xs text-light-accent dark:text-dark-accent"><span class="w-4 h-0.5 rounded-full bg-light-accent dark:bg-dark-accent mb-0.5" aria-hidden="true"></span><span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">track_changes</span><span data-design-text-token="label-sm" class="font-label text-label-sm font-semibold">Planning</span></a></li>
+        <li><a href="../profile-settings/ProfileSettings.html" class="flex flex-col items-center gap-xs py-xs text-light-text-secondary dark:text-dark-text-secondary"><span class="w-4 h-0.5 mb-0.5" aria-hidden="true"></span><span class="material-symbols-outlined text-headline-md" aria-hidden="true">person</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Profile</span></a></li>
+      </ul>
+      <div class="mt-sm mx-auto w-2xl h-xs rounded-full bg-light-outline-variant dark:bg-dark-outline-variant"></div>
+    </nav>
+  </div>
+
+
+</body></html>

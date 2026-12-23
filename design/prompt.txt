@@ -1,0 +1,620 @@
+Build a Complete Native Android Personal Finance Application
+You are building a production-quality native Android personal finance management application.
+The Stitch-generated screenshots attached to this prompt are the authoritative UI design reference.
+Your task is to implement the complete application, not merely reproduce its appearance.
+Build a functional Android application with real transaction management, local persistence, financial calculations, analytics, budgeting and savings goals.
+Do not create a web application, React application, PWA or hybrid application.
+1. Product requirements
+The application is:
+
+
+Android-only.
+
+Fully local and offline-capable.
+
+Privacy-first.
+
+Free from mandatory registration.
+
+Free from AI dependencies.
+
+Free from remote financial-data processing.
+
+Designed around Malaysian Ringgit (MYR), with a configurable currency setting.
+There must be no backend, Firebase, cloud database, server API, account synchronisation or analytics service.
+The application must remain fully functional without an internet connection.
+Do not add INTERNET permission unless there is an explicitly approved, unavoidable technical requirement. The V1 should not need it.
+Do not add advertisements, tracking SDKs, remote configuration or unnecessary third-party services.
+2. Technology stack
+Use:
+
+
+Kotlin.
+
+Jetpack Compose.
+
+Material 3.
+
+Android Navigation Compose.
+
+Room database.
+
+Kotlin Coroutines and Flow.
+
+ViewModel architecture.
+
+DataStore for application preferences.
+
+WorkManager for scheduled local operations.
+
+Android Keystore for cryptographic key protection.
+
+BiometricPrompt for optional app authentication.
+
+Vico or an appropriate native Compose chart library.
+Use a clean, maintainable architecture with clear separation between presentation, domain and data layers.
+Use dependency injection only where it provides genuine value. Avoid unnecessary architectural complexity.
+3. Application navigation
+Implement five primary destinations:
+
+
+Home
+
+Activity
+
+Insights
+
+Planning
+
+Profile
+Provide a global quick-add transaction action accessible throughout the main application.
+Implement proper navigation, back behaviour, state restoration and screen transitions.
+The supplied Stitch screens define the visual direction. Do not replace them with generic Material 3 templates.
+4. Functional modules
+A. Dashboard
+Implement:
+
+
+Total balance across selected accounts.
+
+Income for the selected period.
+
+Expenses for the selected period.
+
+Net cash flow.
+
+Available-to-spend estimate with an explanation of its calculation.
+
+Spending trend chart.
+
+Category budget progress.
+
+Savings goal progress.
+
+Recent transactions.
+
+Financial insights.
+
+Month and date-period selection.
+All dashboard figures must be calculated from actual database records.
+Never display fabricated financial data.
+Use a dedicated onboarding/demo preview only if clearly separated from the user's actual financial records.
+Allow dashboard widgets to be rearranged or hidden.
+B. Transactions
+Support:
+
+
+Expenses.
+
+Income.
+
+Transfers.
+Transaction fields:
+
+
+Unique ID.
+
+Amount.
+
+Currency.
+
+Transaction type.
+
+Category.
+
+Account.
+
+Merchant.
+
+Description.
+
+Date and time.
+
+Notes.
+
+Tags.
+
+Creation timestamp.
+
+Last modification timestamp.
+Implement:
+
+
+Create.
+
+Edit.
+
+Delete.
+
+Duplicate.
+
+Search.
+
+Filtering.
+
+Date grouping.
+
+Category filtering.
+
+Account filtering.
+
+Transaction detail screen.
+Use integer minor currency units or precise decimal arithmetic. Never use floating-point arithmetic for money.
+Transfers must correctly affect two accounts without being counted as income or expenditure.
+Prevent accidental duplicate transactions.
+C. Accounts
+Support:
+
+
+Cash.
+
+Bank accounts.
+
+Savings accounts.
+
+Credit cards.
+
+eWallets.
+
+Custom accounts.
+Each account must have:
+
+
+Name.
+
+Type.
+
+Starting balance.
+
+Current balance.
+
+Currency.
+
+Icon.
+
+Colour.
+
+Creation date.
+
+Active/archived status.
+Calculate balances from the opening balance and associated transactions.
+Ensure transfers, edits and deletions correctly update account balances.
+Do not count transfers as spending or income.
+D. Categories and tags
+Implement:
+
+
+Default expense categories.
+
+Default income categories.
+
+Custom categories.
+
+Subcategories.
+
+Custom icons.
+
+Custom colours.
+
+User-defined tags.
+Allow users to create, edit, archive and reorder categories.
+Provide rule-based transaction categorisation using merchant names and previously selected categories.
+All categorisation must happen locally.
+E. Budget management
+Implement:
+
+
+Monthly budgets.
+
+Custom budget periods.
+
+Overall spending budgets.
+
+Category-specific budgets.
+
+Budget progress.
+
+Remaining budget.
+
+Historical budget performance.
+
+Budget alerts.
+
+Spending pace calculations.
+Example:
+A user has a monthly food budget of RM500.
+They have spent RM400 halfway through the month.
+Calculate the projected end-of-month spending using actual elapsed days and spending history.
+Show:
+
+
+Current expenditure.
+
+Remaining budget.
+
+Projected expenditure.
+
+Expected budget status.
+Clearly distinguish projections from actual spending.
+Do not invent budget recommendations when insufficient historical data exists.
+F. Savings goals
+Implement:
+
+
+Multiple simultaneous goals.
+
+Goal name.
+
+Target amount.
+
+Current saved amount.
+
+Target date.
+
+Contribution history.
+
+Monthly contribution target.
+
+Progress percentage.
+
+Estimated completion date.
+Users must be able to add contributions, edit goals and record withdrawals.
+Keep goal allocations distinct from actual account balances to avoid double-counting money.
+G. Financial intelligence
+Implement a deterministic, non-AI financial analysis engine.
+All calculations must be performed locally.
+Required capabilities:
+
+
+Spending trends.
+
+Category comparisons.
+
+Income versus expenditure.
+
+Savings rate.
+
+Spending averages.
+
+Unusually large transaction detection.
+
+Changes in spending behaviour.
+
+Merchant spending analysis.
+
+Budget performance.
+
+Cash-flow analysis.
+Generate concise findings based on real transaction history.
+Example:
+"Your food spending increased by 18% compared with the previous month."
+Each finding must contain:
+
+
+Its underlying metric.
+
+Comparison period.
+
+Relevant transactions or categories.
+
+Explanation of how it was calculated.
+Avoid generating misleading insights from incomplete data.
+Use minimum data thresholds for comparisons.
+Do not describe statistical anomalies as fraud or confirmed impulse purchases.
+H. Analytics
+Create interactive charts for:
+
+
+Spending over time.
+
+Income versus expenses.
+
+Category breakdown.
+
+Merchant breakdown.
+
+Monthly comparisons.
+
+Budget performance.
+
+Savings progress.
+Implement:
+
+
+Period selectors.
+
+Chart tooltips.
+
+Category drill-down.
+
+Date filters.
+
+Account filters.
+
+Transaction-level navigation.
+Charts must use actual database data.
+Avoid static chart images and decorative fake graphs.
+I. CSV import and export
+Implement a complete CSV import system.
+Requirements:
+
+
+Android file picker.
+
+CSV parsing.
+
+Column mapping.
+
+Date format detection.
+
+Amount parsing.
+
+Debit/credit recognition.
+
+Account selection.
+
+Category mapping.
+
+Import preview.
+
+Duplicate detection.
+
+Validation.
+
+Import confirmation.
+
+Import history.
+Do not silently import uncertain or malformed records.
+Allow transaction export to CSV.
+Ensure CSV imports and exports work offline.
+5. Local database architecture
+Use Room with a structured relational database.
+Create entities for:
+
+
+Transactions.
+
+Accounts.
+
+Categories.
+
+Tags.
+
+Transaction-tag relationships.
+
+Budgets.
+
+Savings goals.
+
+Goal contributions.
+
+Dashboard preferences.
+
+Import history.
+
+Application preferences where appropriate.
+Use foreign keys and appropriate indexes.
+Implement database migrations.
+Avoid storing calculated balances as independent sources of truth when they can be derived reliably.
+Create repositories and domain-level calculation services.
+Use database transactions for multi-record operations such as transfers and imports.
+6. Security and backups
+Financial information must remain on the device.
+Implement encrypted database storage using an appropriate SQLCipher-compatible Room integration.
+Use Android Keystore to protect local encryption keys.
+Implement optional biometric application locking.
+Support two backup methods:
+A. Manual backups:
+
+
+User chooses an export location.
+
+Export all relevant financial data.
+
+Encrypt the backup.
+
+Allow the user to choose a backup password.
+
+Provide restore functionality.
+B. Automatic backups:
+
+
+User selects a destination folder through Android's Storage Access Framework.
+
+Remember the permitted folder access.
+
+Use WorkManager for scheduled backups.
+
+Create encrypted backup files.
+
+Preserve previous backups according to a configurable retention policy.
+
+Report backup failures.
+
+Never silently overwrite the only valid backup.
+Use an established password-based key derivation method and authenticated encryption, such as Argon2id where appropriately supported and AES-256-GCM.
+Do not hardcode encryption keys or passwords.
+Test backup restoration, database integrity and recovery from interrupted operations.
+7. UI implementation
+Use the attached Stitch designs as the primary visual reference.
+Preserve:
+
+
+Typography.
+
+Colours.
+
+Spacing.
+
+Layout proportions.
+
+Component hierarchy.
+
+Chart presentation.
+
+Navigation.
+
+Interaction patterns.
+Do not simplify complex screens into generic lists.
+Implement:
+
+
+Light theme.
+
+Dark theme.
+
+Responsive layouts.
+
+Proper edge-to-edge behaviour.
+
+Android system bar integration.
+
+Loading states.
+
+Empty states.
+
+Error states.
+
+Input validation.
+
+Confirmation dialogs.
+
+Accessible touch targets.
+
+Appropriate animations and haptic feedback.
+Create reusable Compose components.
+Ensure financial figures remain readable at different screen sizes.
+8. Code quality
+Requirements:
+
+
+Maintainable Kotlin code.
+
+Clear package structure.
+
+Separation of concerns.
+
+No giant single-file implementation.
+
+No placeholder repositories.
+
+No fake database implementations.
+
+No hardcoded transaction lists.
+
+No mock data in production screens.
+
+No buttons without working actions.
+
+No TODO placeholders for core functionality.
+
+No silent exception handling.
+Provide useful error messages.
+Use proper loading and empty states.
+Use appropriate state management and avoid unnecessary recomposition.
+9. Testing
+Create tests for:
+
+
+Transaction creation.
+
+Transaction editing.
+
+Transaction deletion.
+
+Account balance calculations.
+
+Transfers.
+
+Category calculations.
+
+Budget progress.
+
+Spending projections.
+
+Savings goal calculations.
+
+CSV import.
+
+Duplicate detection.
+
+Backup encryption.
+
+Backup restoration.
+
+Financial analytics.
+Test edge cases including:
+
+
+Negative amounts.
+
+Zero amounts.
+
+Invalid dates.
+
+Large transaction values.
+
+Empty databases.
+
+Deleted accounts.
+
+Duplicate imports.
+
+Month boundaries.
+
+Leap years.
+
+Time-zone changes.
+
+Interrupted imports.
+
+Failed backups.
+Verify that all financial calculations are consistent.
+10. Implementation workflow
+First inspect all attached Stitch screens.
+Establish the design system, component structure, database schema and application architecture.
+Then implement the complete V1 application.
+Do not stop after producing the dashboard or onboarding.
+Do not deliver a visual prototype with non-functional navigation.
+Do not invent missing API integrations or introduce cloud services.
+Where a screen has no supplied reference, extend the established Stitch design system consistently.
+Before declaring completion:
+
+
+Build the Android project.
+
+Resolve compilation errors.
+
+Run the automated tests.
+
+Verify database persistence.
+
+Verify offline operation.
+
+Verify backup and restore.
+
+Test all navigation destinations.
+
+Check that every primary action works.
+Deliver a complete Android Studio-compatible Kotlin project, with build configuration, source code, database migrations, tests and clear setup instructions.
+The finished product must be a real, usable, private Android finance application. You can hotlink images from the html

@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Saku</string>
+    <string name="widget_description">View balance and log expenses, income, or transfers instantly.</string>
+    <string name="widget_label_saku">SAKU</string>
+    <string name="widget_balance_placeholder">RM 0.00</string>
+    <string name="widget_action_expense">+ Expense</string>
+    <string name="widget_action_income">+ Income</string>
+    <string name="widget_action_transfer">Transfer</string>
+</resources>
