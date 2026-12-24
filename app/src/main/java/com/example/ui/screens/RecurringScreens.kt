@@ -81,9 +81,8 @@ import com.example.domain.MoneyFormatter
 import com.example.ui.SakuUiState
 import com.example.ui.components.EditorialSectionLabel
 import com.example.ui.components.HairlineUnderlineTabs
-import com.example.ui.components.SakuCategoryBadge
+import com.example.ui.components.LedgerDot
 import com.example.ui.components.SakuHairlineButton
-import com.example.ui.components.SakuSurfaceCard
 import com.example.ui.theme.FiraCode
 import com.example.ui.theme.SakuTheme
 
@@ -187,9 +186,9 @@ fun SubscriptionsScreen(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 148.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                // Hero monthly & yearly commitment
+                // Hero monthly & yearly commitment (open canvas)
                 item {
-                    SakuSurfaceCard(cornerRadius = 24.dp, elevation = 3.dp) {
+                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -202,7 +201,7 @@ fun SubscriptionsScreen(
                                     text = MoneyFormatter.format(summary?.monthlyTotalSen ?: 0L, currency),
                                     style = MaterialTheme.typography.headlineLarge.copy(
                                         fontFamily = FiraCode,
-                                        fontWeight = FontWeight.SemiBold
+                                        fontWeight = FontWeight.Medium
                                     ),
                                     color = MaterialTheme.colorScheme.onBackground,
                                     maxLines = 1,
@@ -216,7 +215,7 @@ fun SubscriptionsScreen(
                                     text = MoneyFormatter.formatCompact(summary?.yearlyTotalSen ?: 0L, currency),
                                     style = MaterialTheme.typography.titleMedium.copy(
                                         fontFamily = FiraCode,
-                                        fontWeight = FontWeight.SemiBold
+                                        fontWeight = FontWeight.Medium
                                     ),
                                     color = c.info,
                                     maxLines = 1
@@ -229,6 +228,7 @@ fun SubscriptionsScreen(
                                 )
                             }
                         }
+                        HorizontalDivider(color = c.hairline.copy(alpha = 0.7f), thickness = 0.6.dp)
                     }
                 }
 
@@ -759,70 +759,68 @@ fun BillsScreen(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 148.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                // Hero monthly commitments
+                // Hero monthly commitments (open canvas)
                 item {
                     val paidSen = summary?.paidThisMonthSen ?: 0L
                     val totalSen = (summary?.monthlyCommitmentSen ?: 0L).coerceAtLeast(1L)
                     val paidFraction = (paidSen.toFloat() / totalSen.toFloat()).coerceIn(0f, 1f)
-                    SakuSurfaceCard(cornerRadius = 24.dp, elevation = 3.dp) {
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.Bottom
-                            ) {
-                                Column {
-                                    EditorialSectionLabel("Unpaid this month")
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    Text(
-                                        text = MoneyFormatter.format(summary?.unpaidRemainingSen ?: 0L, currency),
-                                        style = MaterialTheme.typography.displaySmall.copy(
-                                            fontFamily = FiraCode,
-                                            fontWeight = FontWeight.SemiBold
-                                        ),
-                                        color = if ((summary?.overdueCount ?: 0) > 0) c.negative else MaterialTheme.colorScheme.onBackground
-                                    )
-                                }
-                                Column(horizontalAlignment = Alignment.End) {
-                                    EditorialSectionLabel("Monthly total")
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    Text(
-                                        text = MoneyFormatter.formatCompact(summary?.monthlyCommitmentSen ?: 0L, currency),
-                                        style = MaterialTheme.typography.titleMedium.copy(
-                                            fontFamily = FiraCode,
-                                            fontWeight = FontWeight.SemiBold
-                                        ),
-                                        color = c.info
-                                    )
-                                    Text(
-                                        text = "${MoneyFormatter.formatCompact(paidSen, currency)} paid",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = c.positive
-                                    )
-                                }
+                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.Bottom
+                        ) {
+                            Column {
+                                EditorialSectionLabel("Unpaid this month")
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = MoneyFormatter.format(summary?.unpaidRemainingSen ?: 0L, currency),
+                                    style = MaterialTheme.typography.displaySmall.copy(
+                                        fontFamily = FiraCode,
+                                        fontWeight = FontWeight.Medium
+                                    ),
+                                    color = if ((summary?.overdueCount ?: 0) > 0) c.negative else MaterialTheme.colorScheme.onBackground
+                                )
                             }
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(6.dp)
-                                    .clip(CircleShape)
-                                    .background(c.surfaceElevated)
-                            ) {
-                                if (paidFraction > 0f) {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth(paidFraction)
-                                            .fillMaxHeight()
-                                            .clip(CircleShape)
-                                            .background(c.positive)
-                                    )
-                                }
+                            Column(horizontalAlignment = Alignment.End) {
+                                EditorialSectionLabel("Monthly total")
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = MoneyFormatter.formatCompact(summary?.monthlyCommitmentSen ?: 0L, currency),
+                                    style = MaterialTheme.typography.titleMedium.copy(
+                                        fontFamily = FiraCode,
+                                        fontWeight = FontWeight.Medium
+                                    ),
+                                    color = c.info
+                                )
+                                Text(
+                                    text = "${MoneyFormatter.formatCompact(paidSen, currency)} paid",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = c.positive
+                                )
+                            }
+                        }
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(4.dp)
+                                .clip(CircleShape)
+                                .background(c.surfaceElevated)
+                        ) {
+                            if (paidFraction > 0f) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth(paidFraction)
+                                        .fillMaxHeight()
+                                        .clip(CircleShape)
+                                        .background(c.positive)
+                                )
                             }
                         }
                     }
                 }
 
-                item { HorizontalDivider(color = c.hairline) }
+                item { HorizontalDivider(color = c.hairline.copy(alpha = 0.7f), thickness = 0.6.dp) }
 
                 val items = summary?.items.orEmpty()
                 if (items.isEmpty()) {
@@ -885,25 +883,16 @@ fun BillsScreen(
                             Row(
                                 modifier = Modifier.weight(1f),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                horizontalArrangement = Arrangement.spacedBy(14.dp)
                             ) {
-                                val statusContainer = when (item.status) {
-                                    BillStatus.PAID -> c.accentTint
-                                    BillStatus.OVERDUE -> c.negativeTint
-                                    BillStatus.DUE_SOON -> c.warningTint
-                                    BillStatus.UPCOMING -> c.infoTint
-                                }
-                                SakuCategoryBadge(
-                                    icon = if (item.status == BillStatus.PAID) Icons.Outlined.CheckCircle else Icons.Outlined.ReceiptLong,
-                                    contentDescription = statusLabel,
-                                    tint = if (item.status == BillStatus.UPCOMING) c.info else statusColor,
-                                    containerColor = statusContainer,
-                                    size = 36.dp
+                                LedgerDot(
+                                    color = if (item.status == BillStatus.UPCOMING) c.info else statusColor,
+                                    size = 7.dp
                                 )
                                 Column {
                                     Text(
                                         text = item.bill.name,
-                                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Normal),
                                         color = MaterialTheme.colorScheme.onBackground
                                     )
                                     Text(

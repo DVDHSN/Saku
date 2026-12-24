@@ -71,8 +71,6 @@ import com.example.domain.MoneyFormatter
 import com.example.ui.SakuUiState
 import com.example.ui.components.EditorialSectionLabel
 import com.example.ui.components.HairlineUnderlineTabs
-import com.example.ui.components.SakuHairlineButton
-import com.example.ui.components.SakuSurfaceCard
 import com.example.ui.theme.FiraCode
 import com.example.ui.theme.SakuTheme
 
@@ -167,111 +165,112 @@ fun NetWorthScreen(
                     val liabSen = (nw?.totalLiabilitiesSen ?: 0L).coerceAtLeast(0L)
                     val totalGross = (assetsSen + liabSen).coerceAtLeast(1L)
                     val (whole, frac) = MoneyFormatter.splitParts(netSen)
-                    SakuSurfaceCard(cornerRadius = 24.dp, elevation = 3.dp) {
-                        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                EditorialSectionLabel("Assets minus liabilities")
-                                Row(verticalAlignment = Alignment.Bottom) {
-                                    Text(
-                                        text = "${if (netSen < 0L) "-" else ""}${CurrencyRegistry.symbolFor(currency)}",
-                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
-                                        color = if (netSen >= 0L) MaterialTheme.colorScheme.primary else c.negative,
-                                        modifier = Modifier.padding(bottom = 5.dp, end = 4.dp)
-                                    )
-                                    Text(
-                                        text = whole,
-                                        style = MaterialTheme.typography.displayMedium.copy(fontSize = 34.sp),
-                                        color = if (netSen >= 0L) MaterialTheme.colorScheme.onBackground else c.negative,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    Text(
-                                        text = frac,
-                                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Normal),
-                                        color = c.textSecondary,
-                                        modifier = Modifier.padding(bottom = 3.dp)
-                                    )
-                                }
+                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            EditorialSectionLabel("Assets minus liabilities")
+                            Row(verticalAlignment = Alignment.Bottom) {
+                                Text(
+                                    text = "${if (netSen < 0L) "-" else ""}${CurrencyRegistry.symbolFor(currency)}",
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Normal),
+                                    color = if (netSen >= 0L) c.textSecondary else c.negative,
+                                    modifier = Modifier.padding(bottom = 5.dp, end = 4.dp)
+                                )
+                                Text(
+                                    text = whole,
+                                    style = MaterialTheme.typography.displayMedium.copy(
+                                        fontSize = 36.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        letterSpacing = (-1.4).sp
+                                    ),
+                                    color = if (netSen >= 0L) MaterialTheme.colorScheme.onBackground else c.negative,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = frac,
+                                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Normal),
+                                    color = c.textSecondary.copy(alpha = 0.72f),
+                                    modifier = Modifier.padding(bottom = 3.dp)
+                                )
                             }
+                        }
 
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(6.dp)
-                                    .clip(CircleShape)
-                                    .background(c.surfaceElevated),
-                                horizontalArrangement = Arrangement.spacedBy(2.dp)
-                            ) {
-                                if (assetsSen > 0L) {
-                                    Box(
-                                        Modifier
-                                            .weight(assetsSen.toFloat() / totalGross)
-                                            .height(6.dp)
-                                            .clip(CircleShape)
-                                            .background(c.positive)
-                                    )
-                                }
-                                if (liabSen > 0L) {
-                                    Box(
-                                        Modifier
-                                            .weight(liabSen.toFloat() / totalGross)
-                                            .height(6.dp)
-                                            .clip(CircleShape)
-                                            .background(c.negative)
-                                    )
-                                }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(4.dp)
+                                .clip(CircleShape)
+                                .background(c.surfaceElevated),
+                            horizontalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            if (assetsSen > 0L) {
+                                Box(
+                                    Modifier
+                                        .weight(assetsSen.toFloat() / totalGross)
+                                        .height(4.dp)
+                                        .clip(CircleShape)
+                                        .background(c.positive)
+                                )
                             }
+                            if (liabSen > 0L) {
+                                Box(
+                                    Modifier
+                                        .weight(liabSen.toFloat() / totalGross)
+                                        .height(4.dp)
+                                        .clip(CircleShape)
+                                        .background(c.negative)
+                                )
+                            }
+                        }
 
-                            Row(modifier = Modifier.fillMaxWidth()) {
-                                Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                                    EditorialSectionLabel("Total assets")
-                                    Text(
-                                        MoneyFormatter.format(nw?.totalAssetsSen ?: 0L, currency, includeDecimals = false),
-                                        style = MaterialTheme.typography.titleSmall.copy(fontFamily = FiraCode, fontWeight = FontWeight.SemiBold),
-                                        color = c.positive,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                                Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                                    EditorialSectionLabel("Total liabilities")
-                                    Text(
-                                        MoneyFormatter.format(nw?.totalLiabilitiesSen ?: 0L, currency, includeDecimals = false),
-                                        style = MaterialTheme.typography.titleSmall.copy(fontFamily = FiraCode, fontWeight = FontWeight.SemiBold),
-                                        color = c.negative,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
+                        Row(modifier = Modifier.fillMaxWidth()) {
+                            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                                EditorialSectionLabel("Total assets")
+                                Text(
+                                    MoneyFormatter.format(nw?.totalAssetsSen ?: 0L, currency, includeDecimals = false),
+                                    style = MaterialTheme.typography.titleSmall.copy(fontFamily = FiraCode, fontWeight = FontWeight.Medium),
+                                    color = c.positive,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                                EditorialSectionLabel("Total liabilities")
+                                Text(
+                                    MoneyFormatter.format(nw?.totalLiabilitiesSen ?: 0L, currency, includeDecimals = false),
+                                    style = MaterialTheme.typography.titleSmall.copy(fontFamily = FiraCode, fontWeight = FontWeight.Medium),
+                                    color = c.negative,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
                             }
                         }
                     }
                 }
 
-                // History Chart
+                // History Chart (open canvas)
                 val historyPts = nw?.historyPoints.orEmpty()
                 if (historyPts.size >= 2) {
                     item {
-                        SakuSurfaceCard(cornerRadius = 22.dp, elevation = 2.dp) {
-                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                EditorialSectionLabel("Net worth history")
-                                NetWorthLineChart(
-                                    values = historyPts.map { it.second },
-                                    lineColor = if ((nw?.netWorthSen ?: 0L) >= 0L) c.positive else c.negative
-                                )
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text(DateHelpers.formatDayMonth(historyPts.first().first), style = MaterialTheme.typography.labelSmall, color = c.textSecondary)
-                                    Text(DateHelpers.formatDayMonth(historyPts.last().first), style = MaterialTheme.typography.labelSmall, color = c.info)
-                                }
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            HorizontalDivider(color = c.hairline.copy(alpha = 0.7f), thickness = 0.6.dp)
+                            EditorialSectionLabel("Net worth history", modifier = Modifier.padding(top = 6.dp))
+                            NetWorthLineChart(
+                                values = historyPts.map { it.second },
+                                lineColor = if ((nw?.netWorthSen ?: 0L) >= 0L) c.positive else c.negative
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(DateHelpers.formatDayMonth(historyPts.first().first), style = MaterialTheme.typography.labelSmall, color = c.textSecondary)
+                                Text(DateHelpers.formatDayMonth(historyPts.last().first), style = MaterialTheme.typography.labelSmall, color = c.info)
                             }
                         }
                     }
                 }
 
-                item { HorizontalDivider(color = c.hairline) }
+                item { HorizontalDivider(color = c.hairline.copy(alpha = 0.7f), thickness = 0.6.dp) }
 
                 // Assets Section
                 item {

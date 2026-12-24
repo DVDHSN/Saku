@@ -76,10 +76,9 @@ import com.example.ui.components.BulletPaceGauge
 import com.example.ui.components.CircularProgressRing
 import com.example.ui.components.EditorialSectionLabel
 import com.example.ui.components.HairlineUnderlineTabs
-import com.example.ui.components.SakuCategoryBadge
+import com.example.ui.components.LedgerDot
 import com.example.ui.components.SakuHairlineButton
 import com.example.ui.components.SakuIcons
-import com.example.ui.components.SakuSurfaceCard
 import com.example.ui.theme.FiraCode
 import com.example.ui.theme.SakuTheme
 
@@ -229,9 +228,12 @@ fun BudgetManagementScreen(
                     }
                 }
 
-                // Warm Monthly Budget Hero Card
+                // Open-Canvas Monthly Budget Hero
                 item {
-                    SakuSurfaceCard(cornerRadius = 24.dp, elevation = 3.dp, contentPadding = 20.dp) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -242,36 +244,28 @@ fun BudgetManagementScreen(
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = MoneyFormatter.format(state.overallBudgetSpentSen, currency),
-                                    style = MaterialTheme.typography.headlineMedium.copy(
+                                    style = MaterialTheme.typography.displaySmall.copy(
                                         fontFamily = FiraCode,
-                                        fontWeight = FontWeight.SemiBold
+                                        fontWeight = FontWeight.Medium
                                     ),
-                                    color = if (state.overallBudgetLimitSen > 0L && overallRemaining < 0L) c.negative else MaterialTheme.colorScheme.onSurface,
+                                    color = if (state.overallBudgetLimitSen > 0L && overallRemaining < 0L) c.negative else MaterialTheme.colorScheme.onBackground,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
                             if (state.overallBudgetLimitSen > 0L) {
-                                Box(
-                                    modifier = Modifier
-                                        .clip(androidx.compose.foundation.shape.CircleShape)
-                                        .background(if (overallRemaining >= 0L) c.accentTint else c.negativeTint)
-                                        .padding(horizontal = 10.dp, vertical = 5.dp)
-                                ) {
-                                    Text(
-                                        text = if (overallRemaining >= 0L) {
-                                            "${MoneyFormatter.formatCompact(overallRemaining, currency)} left"
-                                        } else {
-                                            "${MoneyFormatter.formatCompact(-overallRemaining, currency)} over"
-                                        },
-                                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = FiraCode, fontWeight = FontWeight.SemiBold),
-                                        color = if (overallRemaining >= 0L) c.onAccentTint else c.onNegativeTint,
-                                        maxLines = 1
-                                    )
-                                }
+                                Text(
+                                    text = if (overallRemaining >= 0L) {
+                                        "${MoneyFormatter.formatCompact(overallRemaining, currency)} left"
+                                    } else {
+                                        "${MoneyFormatter.formatCompact(-overallRemaining, currency)} over"
+                                    },
+                                    style = MaterialTheme.typography.labelMedium.copy(fontFamily = FiraCode, fontWeight = FontWeight.Medium),
+                                    color = if (overallRemaining >= 0L) c.positive else c.negative,
+                                    maxLines = 1
+                                )
                             }
                         }
-                        Spacer(modifier = Modifier.height(14.dp))
                         if (state.overallBudgetLimitSen > 0L) {
                             val barColor = when {
                                 overallFraction > 1f -> c.negative
@@ -282,17 +276,16 @@ fun BudgetManagementScreen(
                                 progress = overallFraction,
                                 expectedPace = expectedFraction,
                                 barColor = barColor,
-                                height = 8.dp
+                                height = 5.dp
                             )
-                            Spacer(modifier = Modifier.height(8.dp))
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text(
-                                    text = "Safe pace: ${MoneyFormatter.format(safeDailyPace, currency, includeDecimals = false)}/day",
+                                    text = "Safe pace ${MoneyFormatter.format(safeDailyPace, currency, includeDecimals = false)}/day",
                                     style = MaterialTheme.typography.labelSmall.copy(fontFamily = FiraCode),
-                                    color = c.info,
+                                    color = c.textSecondary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.weight(1f).padding(end = 8.dp)
@@ -485,17 +478,10 @@ private fun BudgetRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                SakuCategoryBadge(
-                    icon = SakuIcons.forCategory(item.iconKey),
-                    tint = statusColor,
-                    containerColor = statusBg,
-                    contentDescription = item.categoryName,
-                    size = 36.dp,
-                    iconSize = 18.dp
-                )
+                LedgerDot(color = statusColor, size = 7.dp)
                 Text(
                     text = item.categoryName,
-                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Normal),
                     color = MaterialTheme.colorScheme.onBackground,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -503,7 +489,7 @@ private fun BudgetRow(
             }
             Text(
                 text = "${MoneyFormatter.format(item.spentSen, currency, includeDecimals = false)} / ${MoneyFormatter.format(item.budget.limitSen, currency, includeDecimals = false)}",
-                style = MaterialTheme.typography.labelLarge.copy(fontFamily = FiraCode, fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.labelLarge.copy(fontFamily = FiraCode, fontWeight = FontWeight.Medium),
                 color = if (item.status == BudgetStatus.HEALTHY) MaterialTheme.colorScheme.onBackground else statusColor,
                 maxLines = 1
             )
@@ -512,7 +498,7 @@ private fun BudgetRow(
             progress = item.usedFraction,
             expectedPace = item.expectedPaceFraction,
             barColor = statusColor,
-            height = 6.dp
+            height = 4.dp
         )
         AnimatedVisibility(visible = expanded) {
             Row(
@@ -707,13 +693,13 @@ fun SavingsGoalsScreen(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 148.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                // Warm Total Saved Hero Card with overall ring
+                // Open-Canvas Total Saved Hero
                 item {
                     val totalTarget = orderedGoals.sumOf { it.goal.targetSen }.coerceAtLeast(1L)
                     val overallPct = (state.totalAllocatedGoalsSen.toFloat() / totalTarget.toFloat()).coerceIn(0f, 1f)
-                    SakuSurfaceCard(cornerRadius = 24.dp, elevation = 3.dp, contentPadding = 20.dp) {
+                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -723,9 +709,9 @@ fun SavingsGoalsScreen(
                                     text = MoneyFormatter.format(state.totalAllocatedGoalsSen, currency),
                                     style = MaterialTheme.typography.displaySmall.copy(
                                         fontFamily = FiraCode,
-                                        fontWeight = FontWeight.SemiBold
+                                        fontWeight = FontWeight.Medium
                                     ),
-                                    color = if (state.totalAllocatedGoalsSen > 0L) c.positive else MaterialTheme.colorScheme.onSurface
+                                    color = if (state.totalAllocatedGoalsSen > 0L) c.positive else MaterialTheme.colorScheme.onBackground
                                 )
                                 if (orderedGoals.isNotEmpty()) {
                                     Text(
@@ -740,11 +726,12 @@ fun SavingsGoalsScreen(
                                     progress = overallPct,
                                     ringColor = c.positive,
                                     label = "${(overallPct * 100).toInt()}%",
-                                    size = 62.dp,
-                                    strokeWidth = 6.dp
+                                    size = 58.dp,
+                                    strokeWidth = 5.dp
                                 )
                             }
                         }
+                        HorizontalDivider(color = c.hairline.copy(alpha = 0.7f), thickness = 0.6.dp)
                     }
                 }
 
@@ -799,17 +786,10 @@ fun SavingsGoalsScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
-                                    SakuCategoryBadge(
-                                        icon = SakuIcons.forGoal(item.goal.iconKey),
-                                        tint = accent,
-                                        containerColor = accent.copy(alpha = 0.14f),
-                                        contentDescription = item.goal.name,
-                                        size = 38.dp,
-                                        iconSize = 18.dp
-                                    )
+                                    LedgerDot(color = accent, size = 7.dp)
                                     Text(
                                         text = item.goal.name,
-                                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Normal),
                                         color = MaterialTheme.colorScheme.onBackground,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
@@ -817,7 +797,7 @@ fun SavingsGoalsScreen(
                                 }
                                 Text(
                                     text = "${MoneyFormatter.formatCompact(item.savedSen, currency)} / ${MoneyFormatter.formatCompact(item.goal.targetSen, currency)}",
-                                    style = MaterialTheme.typography.labelLarge.copy(fontFamily = FiraCode, fontWeight = FontWeight.SemiBold),
+                                    style = MaterialTheme.typography.labelLarge.copy(fontFamily = FiraCode, fontWeight = FontWeight.Medium),
                                     color = if (item.percentComplete >= 100) c.positive else MaterialTheme.colorScheme.onBackground,
                                     maxLines = 1
                                 )
@@ -825,7 +805,7 @@ fun SavingsGoalsScreen(
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(6.dp)
+                                    .height(4.dp)
                                     .clip(androidx.compose.foundation.shape.CircleShape)
                                     .background(c.surfaceElevated)
                             ) {

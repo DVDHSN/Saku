@@ -202,277 +202,252 @@ fun ProfileSettingsScreen(
                 }
             }
 
-            // Vault Identity Card
+            // Open-Canvas Vault Identity Header
             item {
-                SakuSurfaceCard(cornerRadius = 22.dp, elevation = 2.dp, contentPadding = 16.dp) {
-                    Row(
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable { showNameDialog = true }
+                        .padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .clickable { showNameDialog = true }
-                            .padding(vertical = 2.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(14.dp)
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .background(c.accentTint),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(50.dp)
-                                .clip(CircleShape)
-                                .background(c.accentTint),
-                            contentAlignment = Alignment.Center
+                        Text(
+                            text = initials,
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontFamily = FiraCode,
+                                fontWeight = FontWeight.Medium
+                            ),
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(
+                            text = prefs.displayName,
+                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Medium),
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Text(
-                                text = initials,
-                                style = MaterialTheme.typography.titleMedium.copy(
-                                    fontFamily = FiraCode,
-                                    fontWeight = FontWeight.SemiBold
-                                ),
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                text = prefs.displayName,
-                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
-                                color = MaterialTheme.colorScheme.onSurface
+                            Box(
+                                modifier = Modifier
+                                    .size(5.dp)
+                                    .clip(CircleShape)
+                                    .background(if (state.keystoreAvailable) c.positive else c.warning)
                             )
                             Text(
-                                text = "Local vault · No cloud sync",
-                                style = MaterialTheme.typography.bodySmall,
+                                text = if (state.keystoreAvailable) "Local vault · Encrypted" else "Local vault",
+                                style = MaterialTheme.typography.labelSmall,
                                 color = c.textSecondary
                             )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Surface(
-                                shape = CircleShape,
-                                color = if (state.keystoreAvailable) c.accentTint else c.warningTint
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(6.dp)
-                                            .clip(CircleShape)
-                                            .background(if (state.keystoreAvailable) c.positive else c.warning)
-                                    )
-                                    Text(
-                                        text = if (state.keystoreAvailable) "Keystore encrypted" else "Local storage active",
-                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
-                                        color = if (state.keystoreAvailable) c.positive else c.warning
-                                    )
-                                }
-                            }
-                        }
-                        Surface(
-                            shape = CircleShape,
-                            color = c.surfaceElevated
-                        ) {
-                            Box(modifier = Modifier.size(34.dp), contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Edit,
-                                    contentDescription = "Edit display name",
-                                    tint = c.textSecondary,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
                         }
                     }
+                    Icon(
+                        imageVector = Icons.Outlined.Edit,
+                        contentDescription = "Edit display name",
+                        tint = c.textSecondary,
+                        modifier = Modifier.size(18.dp)
+                    )
                 }
             }
 
             // Organisation section
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    EditorialSectionLabel("Organisation", modifier = Modifier.padding(start = 4.dp))
-                    SakuSurfaceCard(cornerRadius = 22.dp, elevation = 1.dp, contentPadding = 12.dp) {
-                        SettingsRow(
-                            icon = Icons.Outlined.Category,
-                            title = "Categories",
-                            value = "${state.categories.size}",
-                            iconTint = c.warning,
-                            iconContainer = c.warningTint,
-                            onClick = { showCategoriesDialog = true },
-                            testTag = "settings_categories"
-                        )
-                        HorizontalDivider(color = c.hairline.copy(alpha = 0.55f), modifier = Modifier.padding(start = 48.dp))
-                        SettingsRow(
-                            icon = Icons.Outlined.Label,
-                            title = "Tags",
-                            value = "${state.tags.size}",
-                            iconTint = c.info,
-                            iconContainer = c.infoTint,
-                            onClick = { showTagsDialog = true },
-                            testTag = "settings_tags"
-                        )
-                        HorizontalDivider(color = c.hairline.copy(alpha = 0.55f), modifier = Modifier.padding(start = 48.dp))
-                        val lastBackupText = if (prefs.lastBackupTimestamp > 0L) {
-                            DateHelpers.formatFullDate(prefs.lastBackupTimestamp)
-                        } else "Never"
-                        SettingsRow(
-                            icon = Icons.Outlined.Backup,
-                            title = "Backup & import centre",
-                            value = lastBackupText,
-                            iconTint = c.positive,
-                            iconContainer = c.accentTint,
-                            onClick = onOpenImportCentre,
-                            testTag = "settings_backup"
-                        )
-                        HorizontalDivider(color = c.hairline.copy(alpha = 0.55f), modifier = Modifier.padding(start = 48.dp))
-                        SettingsRow(
-                            icon = Icons.Outlined.Schedule,
-                            title = "Backup reminder",
-                            value = if (prefs.backupReminderDays <= 0) "Off" else "Every ${prefs.backupReminderDays}d",
-                            iconTint = c.info,
-                            iconContainer = c.infoTint,
-                            onClick = { showBackupReminderDialog = true },
-                            testTag = "settings_backup_reminder"
-                        )
-                    }
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    HorizontalDivider(color = c.hairline.copy(alpha = 0.7f), thickness = 0.6.dp)
+                    EditorialSectionLabel("Organisation", modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
+                    SettingsRow(
+                        icon = Icons.Outlined.Category,
+                        title = "Categories",
+                        value = "${state.categories.size}",
+                        iconTint = c.warning,
+                        iconContainer = c.warningTint,
+                        onClick = { showCategoriesDialog = true },
+                        testTag = "settings_categories"
+                    )
+                    HorizontalDivider(color = c.hairline.copy(alpha = 0.45f), thickness = 0.6.dp, modifier = Modifier.padding(start = 32.dp))
+                    SettingsRow(
+                        icon = Icons.Outlined.Label,
+                        title = "Tags",
+                        value = "${state.tags.size}",
+                        iconTint = c.info,
+                        iconContainer = c.infoTint,
+                        onClick = { showTagsDialog = true },
+                        testTag = "settings_tags"
+                    )
+                    HorizontalDivider(color = c.hairline.copy(alpha = 0.45f), thickness = 0.6.dp, modifier = Modifier.padding(start = 32.dp))
+                    val lastBackupText = if (prefs.lastBackupTimestamp > 0L) {
+                        DateHelpers.formatFullDate(prefs.lastBackupTimestamp)
+                    } else "Never"
+                    SettingsRow(
+                        icon = Icons.Outlined.Backup,
+                        title = "Backup & import centre",
+                        value = lastBackupText,
+                        iconTint = c.positive,
+                        iconContainer = c.accentTint,
+                        onClick = onOpenImportCentre,
+                        testTag = "settings_backup"
+                    )
+                    HorizontalDivider(color = c.hairline.copy(alpha = 0.45f), thickness = 0.6.dp, modifier = Modifier.padding(start = 32.dp))
+                    SettingsRow(
+                        icon = Icons.Outlined.Schedule,
+                        title = "Backup reminder",
+                        value = if (prefs.backupReminderDays <= 0) "Off" else "Every ${prefs.backupReminderDays}d",
+                        iconTint = c.info,
+                        iconContainer = c.infoTint,
+                        onClick = { showBackupReminderDialog = true },
+                        testTag = "settings_backup_reminder"
+                    )
                 }
             }
 
             // Security & preferences section
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    EditorialSectionLabel("Security & preferences", modifier = Modifier.padding(start = 4.dp))
-                    SakuSurfaceCard(cornerRadius = 22.dp, elevation = 1.dp, contentPadding = 12.dp) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .minimumInteractiveComponentSize()
-                                .clickable {
-                                    if (prefs.vaultLockEnabled) onDisablePinLock() else showPinSetupDialog = true
-                                }
-                                .testTag("settings_pin_lock")
-                                .padding(horizontal = 4.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            SakuCategoryBadge(
-                                icon = Icons.Outlined.Lock,
-                                contentDescription = "Vault PIN lock",
-                                tint = c.positive,
-                                containerColor = c.accentTint,
-                                size = 34.dp
-                            )
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "Vault PIN lock",
-                                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = if (prefs.vaultLockEnabled) "4-digit PIN required on open" else "Off · Tap to secure",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = c.textSecondary
-                                )
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    HorizontalDivider(color = c.hairline.copy(alpha = 0.7f), thickness = 0.6.dp)
+                    EditorialSectionLabel("Security & preferences", modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .minimumInteractiveComponentSize()
+                            .clickable {
+                                if (prefs.vaultLockEnabled) onDisablePinLock() else showPinSetupDialog = true
                             }
-                            Switch(
-                                checked = prefs.vaultLockEnabled,
-                                onCheckedChange = { enabled ->
-                                    if (enabled) showPinSetupDialog = true else onDisablePinLock()
-                                }
+                            .testTag("settings_pin_lock")
+                            .padding(horizontal = 2.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Lock,
+                            contentDescription = "Vault PIN lock",
+                            tint = c.positive,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Vault PIN lock",
+                                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Normal),
+                                color = MaterialTheme.colorScheme.onBackground
+                            )
+                            Text(
+                                text = if (prefs.vaultLockEnabled) "4-digit PIN required on open" else "Off · Tap to secure",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = c.textSecondary
                             )
                         }
-                        HorizontalDivider(color = c.hairline.copy(alpha = 0.55f), modifier = Modifier.padding(start = 48.dp))
-                        SettingsRow(
-                            icon = Icons.Outlined.Payments,
-                            title = "Primary currency",
-                            value = "${prefs.currencyCode} (${CurrencyRegistry.symbolFor(prefs.currencyCode)})",
-                            iconTint = c.positive,
-                            iconContainer = c.accentTint,
-                            onClick = { showCurrencyDialog = true },
-                            testTag = "settings_currency"
-                        )
-                        HorizontalDivider(color = c.hairline.copy(alpha = 0.55f), modifier = Modifier.padding(start = 48.dp))
-                        SettingsRow(
-                            icon = Icons.Outlined.DarkMode,
-                            title = "Appearance",
-                            value = prefs.themeMode.label,
-                            iconTint = c.info,
-                            iconContainer = c.infoTint,
-                            onClick = { showThemeDialog = true },
-                            testTag = "settings_theme"
-                        )
-                        HorizontalDivider(color = c.hairline.copy(alpha = 0.55f), modifier = Modifier.padding(start = 48.dp))
-                        SettingsRow(
-                            icon = Icons.Outlined.NotificationsActive,
-                            title = "Smart local alerts",
-                            value = if (prefs.notificationsEnabled) "On" else "Off",
-                            iconTint = c.warning,
-                            iconContainer = c.warningTint,
-                            onClick = { showSmartAlertsDialog = true },
-                            testTag = "settings_smart_alerts"
-                        )
-                        HorizontalDivider(color = c.hairline.copy(alpha = 0.55f), modifier = Modifier.padding(start = 48.dp))
-                        SettingsRow(
-                            icon = Icons.Outlined.NotificationsActive,
-                            title = "Budget alert threshold",
-                            value = "${prefs.budgetAlertPercent}%",
-                            iconTint = c.warning,
-                            iconContainer = c.warningTint,
-                            onClick = { showAlertThresholdDialog = true }
-                        )
-                        HorizontalDivider(color = c.hairline.copy(alpha = 0.55f), modifier = Modifier.padding(start = 48.dp))
-                        SettingsRow(
-                            icon = Icons.Outlined.Event,
-                            title = "Month start day",
-                            value = "Day ${prefs.monthStartDay}",
-                            iconTint = c.info,
-                            iconContainer = c.infoTint,
-                            onClick = { showMonthStartDialog = true }
+                        Switch(
+                            checked = prefs.vaultLockEnabled,
+                            onCheckedChange = { enabled ->
+                                if (enabled) showPinSetupDialog = true else onDisablePinLock()
+                            }
                         )
                     }
+                    HorizontalDivider(color = c.hairline.copy(alpha = 0.45f), thickness = 0.6.dp, modifier = Modifier.padding(start = 32.dp))
+                    SettingsRow(
+                        icon = Icons.Outlined.Payments,
+                        title = "Primary currency",
+                        value = "${prefs.currencyCode} (${CurrencyRegistry.symbolFor(prefs.currencyCode)})",
+                        iconTint = c.positive,
+                        iconContainer = c.accentTint,
+                        onClick = { showCurrencyDialog = true },
+                        testTag = "settings_currency"
+                    )
+                    HorizontalDivider(color = c.hairline.copy(alpha = 0.45f), thickness = 0.6.dp, modifier = Modifier.padding(start = 32.dp))
+                    SettingsRow(
+                        icon = Icons.Outlined.DarkMode,
+                        title = "Appearance",
+                        value = prefs.themeMode.label,
+                        iconTint = c.info,
+                        iconContainer = c.infoTint,
+                        onClick = { showThemeDialog = true },
+                        testTag = "settings_theme"
+                    )
+                    HorizontalDivider(color = c.hairline.copy(alpha = 0.45f), thickness = 0.6.dp, modifier = Modifier.padding(start = 32.dp))
+                    SettingsRow(
+                        icon = Icons.Outlined.NotificationsActive,
+                        title = "Smart local alerts",
+                        value = if (prefs.notificationsEnabled) "On" else "Off",
+                        iconTint = c.warning,
+                        iconContainer = c.warningTint,
+                        onClick = { showSmartAlertsDialog = true },
+                        testTag = "settings_smart_alerts"
+                    )
+                    HorizontalDivider(color = c.hairline.copy(alpha = 0.45f), thickness = 0.6.dp, modifier = Modifier.padding(start = 32.dp))
+                    SettingsRow(
+                        icon = Icons.Outlined.NotificationsActive,
+                        title = "Budget alert threshold",
+                        value = "${prefs.budgetAlertPercent}%",
+                        iconTint = c.warning,
+                        iconContainer = c.warningTint,
+                        onClick = { showAlertThresholdDialog = true }
+                    )
+                    HorizontalDivider(color = c.hairline.copy(alpha = 0.45f), thickness = 0.6.dp, modifier = Modifier.padding(start = 32.dp))
+                    SettingsRow(
+                        icon = Icons.Outlined.Event,
+                        title = "Month start day",
+                        value = "Day ${prefs.monthStartDay}",
+                        iconTint = c.info,
+                        iconContainer = c.infoTint,
+                        onClick = { showMonthStartDialog = true }
+                    )
                 }
             }
 
             // Data tools section
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    EditorialSectionLabel("Local data tools", modifier = Modifier.padding(start = 4.dp))
-                    SakuSurfaceCard(cornerRadius = 22.dp, elevation = 1.dp, contentPadding = 12.dp) {
-                        SettingsRow(
-                            icon = Icons.Outlined.Download,
-                            title = "Export ledger as CSV",
-                            value = "${state.transactions.size} rows",
-                            iconTint = c.positive,
-                            iconContainer = c.accentTint,
-                            onClick = { exportCsvLauncher.launch("saku_ledger_${DateHelpers.currentMonthKey()}.csv") },
-                            testTag = "settings_export_csv"
-                        )
-                        HorizontalDivider(color = c.hairline.copy(alpha = 0.55f), modifier = Modifier.padding(start = 48.dp))
-                        SettingsRow(
-                            icon = Icons.Outlined.Science,
-                            title = if (prefs.isSampleWorkspace) "Reload sample workspace" else "Try sample workspace",
-                            value = if (prefs.isSampleWorkspace) "Active" else "MYR demo",
-                            iconTint = c.info,
-                            iconContainer = c.infoTint,
-                            onClick = { showSampleConfirm = true },
-                            testTag = "settings_sample_workspace"
-                        )
-                        HorizontalDivider(color = c.hairline.copy(alpha = 0.55f), modifier = Modifier.padding(start = 48.dp))
-                        SettingsRow(
-                            icon = Icons.Outlined.ViewAgenda,
-                            title = "System states & dialogs",
-                            value = "Reference",
-                            iconTint = c.textSecondary,
-                            iconContainer = c.surfaceElevated,
-                            onClick = onOpenSupportingStates
-                        )
-                        HorizontalDivider(color = c.hairline.copy(alpha = 0.55f), modifier = Modifier.padding(start = 48.dp))
-                        SettingsRow(
-                            icon = Icons.Outlined.DeleteSweep,
-                            title = "Clear all local data",
-                            value = "",
-                            titleColor = c.negative,
-                            iconTint = c.negative,
-                            iconContainer = c.negativeTint,
-                            onClick = { showClearConfirm = true },
-                            testTag = "settings_clear_data"
-                        )
-                    }
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    HorizontalDivider(color = c.hairline.copy(alpha = 0.7f), thickness = 0.6.dp)
+                    EditorialSectionLabel("Local data tools", modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
+                    SettingsRow(
+                        icon = Icons.Outlined.Download,
+                        title = "Export ledger as CSV",
+                        value = "${state.transactions.size} rows",
+                        iconTint = c.positive,
+                        iconContainer = c.accentTint,
+                        onClick = { exportCsvLauncher.launch("saku_ledger_${DateHelpers.currentMonthKey()}.csv") },
+                        testTag = "settings_export_csv"
+                    )
+                    HorizontalDivider(color = c.hairline.copy(alpha = 0.45f), thickness = 0.6.dp, modifier = Modifier.padding(start = 32.dp))
+                    SettingsRow(
+                        icon = Icons.Outlined.Science,
+                        title = if (prefs.isSampleWorkspace) "Reload sample workspace" else "Try sample workspace",
+                        value = if (prefs.isSampleWorkspace) "Active" else "MYR demo",
+                        iconTint = c.info,
+                        iconContainer = c.infoTint,
+                        onClick = { showSampleConfirm = true },
+                        testTag = "settings_sample_workspace"
+                    )
+                    HorizontalDivider(color = c.hairline.copy(alpha = 0.45f), thickness = 0.6.dp, modifier = Modifier.padding(start = 32.dp))
+                    SettingsRow(
+                        icon = Icons.Outlined.ViewAgenda,
+                        title = "System states & dialogs",
+                        value = "Reference",
+                        iconTint = c.textSecondary,
+                        iconContainer = c.surfaceElevated,
+                        onClick = onOpenSupportingStates
+                    )
+                    HorizontalDivider(color = c.hairline.copy(alpha = 0.45f), thickness = 0.6.dp, modifier = Modifier.padding(start = 32.dp))
+                    SettingsRow(
+                        icon = Icons.Outlined.DeleteSweep,
+                        title = "Clear all local data",
+                        value = "",
+                        titleColor = c.negative,
+                        iconTint = c.negative,
+                        iconContainer = c.negativeTint,
+                        onClick = { showClearConfirm = true },
+                        testTag = "settings_clear_data"
+                    )
                 }
             }
 
@@ -949,20 +924,19 @@ private fun SettingsRow(
             .minimumInteractiveComponentSize()
             .clickable { onClick() }
             .let { if (testTag != null) it.testTag(testTag) else it }
-            .padding(horizontal = 4.dp, vertical = 10.dp),
+            .padding(horizontal = 2.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        SakuCategoryBadge(
-            icon = icon,
+        Icon(
+            imageVector = icon,
             contentDescription = title,
             tint = iconTint,
-            containerColor = iconContainer,
-            size = 34.dp
+            modifier = Modifier.size(18.dp)
         )
         Text(
             text = title,
-            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Normal),
             color = titleColor,
             modifier = Modifier.weight(1f)
         )
@@ -976,8 +950,8 @@ private fun SettingsRow(
         Icon(
             imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
             contentDescription = null,
-            tint = SakuTheme.colors.textSecondary.copy(alpha = 0.7f),
-            modifier = Modifier.size(18.dp)
+            tint = SakuTheme.colors.textSecondary.copy(alpha = 0.65f),
+            modifier = Modifier.size(16.dp)
         )
     }
 }

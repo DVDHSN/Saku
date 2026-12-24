@@ -44,6 +44,8 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.ShowChart
 import androidx.compose.material.icons.outlined.TrendingUp
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -121,6 +123,8 @@ fun DashboardScreen(
     ) -> Unit,
     onResetLayout: () -> Unit,
     onLoadSampleWorkspace: () -> Unit,
+    amountsHidden: Boolean = false,
+    onToggleHideAmounts: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var showCustomise by remember { mutableStateOf(false) }
@@ -197,42 +201,30 @@ fun DashboardScreen(
                             )
                         }
                         Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(2.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Surface(
+                            androidx.compose.material3.IconButton(
                                 onClick = { showCustomise = !showCustomise },
-                                shape = CircleShape,
-                                color = if (showCustomise) c.accentTint else MaterialTheme.colorScheme.surface,
-                                contentColor = if (showCustomise) MaterialTheme.colorScheme.primary else c.textSecondary,
-                                border = BorderStroke(0.8.dp, if (showCustomise) MaterialTheme.colorScheme.primary.copy(alpha = 0.4f) else c.hairline),
-                                shadowElevation = 1.dp,
-                                modifier = Modifier.minimumInteractiveComponentSize().testTag("dashboard_customise_btn")
+                                modifier = Modifier.testTag("dashboard_customise_btn")
                             ) {
-                                Box(modifier = Modifier.size(42.dp), contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.Tune,
-                                        contentDescription = "Customise dashboard",
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
+                                Icon(
+                                    imageVector = Icons.Outlined.Tune,
+                                    contentDescription = "Customise dashboard",
+                                    tint = if (showCustomise) MaterialTheme.colorScheme.primary else c.textSecondary,
+                                    modifier = Modifier.size(20.dp)
+                                )
                             }
-                            Surface(
+                            androidx.compose.material3.IconButton(
                                 onClick = onOpenSettings,
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.surface,
-                                contentColor = c.textSecondary,
-                                border = BorderStroke(0.8.dp, c.hairline),
-                                shadowElevation = 1.dp,
-                                modifier = Modifier.minimumInteractiveComponentSize().testTag("dashboard_settings_btn")
+                                modifier = Modifier.testTag("dashboard_settings_btn")
                             ) {
-                                Box(modifier = Modifier.size(42.dp), contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.Settings,
-                                        contentDescription = "Settings",
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
+                                Icon(
+                                    imageVector = Icons.Outlined.Settings,
+                                    contentDescription = "Settings",
+                                    tint = c.textSecondary,
+                                    modifier = Modifier.size(20.dp)
+                                )
                             }
                         }
                     }
@@ -244,7 +236,7 @@ fun DashboardScreen(
                     ) {
                         Column {
                             Spacer(modifier = Modifier.height(14.dp))
-                            SakuSurfaceCard(cornerRadius = 20.dp, contentPadding = 16.dp) {
+                            SakuSurfaceCard(cornerRadius = 16.dp, contentPadding = 16.dp) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -261,15 +253,19 @@ fun DashboardScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text("Density", style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
-                                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                         DensityTextToggle("Balanced", !state.prefs.compactDensity) { onSetDensity(false) }
                                         DensityTextToggle("Compact", state.prefs.compactDensity) { onSetDensity(true) }
                                     }
                                 }
-                                HorizontalDivider(color = c.hairline, modifier = Modifier.padding(vertical = 6.dp))
+                                HorizontalDivider(color = c.hairline.copy(alpha = 0.6f), modifier = Modifier.padding(vertical = 6.dp))
                                 WidgetToggleRow("Total balance", state.prefs.showBalanceWidget) { onToggleWidget(it, null, null, null, null, null, null, null, null, null) }
                                 WidgetToggleRow("Spending pace", state.prefs.showPaceWidget) { onToggleWidget(null, it, null, null, null, null, null, null, null, null) }
                                 WidgetToggleRow("Recent activity", state.prefs.showRecentWidget) { onToggleWidget(null, null, null, null, it, null, null, null, null, null) }
+                                HorizontalDivider(color = c.hairline.copy(alpha = 0.5f), modifier = Modifier.padding(vertical = 4.dp))
+                                WidgetToggleRow("Upcoming bills", state.prefs.showUpcomingBillsWidget) { onToggleWidget(null, null, null, null, null, it, null, null, null, null) }
+                                WidgetToggleRow("Net worth", state.prefs.showNetWorthWidget) { onToggleWidget(null, null, null, null, null, null, null, it, null, null) }
+                                WidgetToggleRow("Forecast", state.prefs.showForecastWidget) { onToggleWidget(null, null, null, null, null, null, null, null, it, null) }
                             }
                         }
                     }
@@ -313,7 +309,7 @@ fun DashboardScreen(
                 }
             }
 
-            // 1. Hero Total Balance (open canvas) + 2. Tactile Income / Expense Split
+            // 1. Hero Total Balance (open canvas) + 2. Quiet Income / Expense Split
             if (state.prefs.showBalanceWidget) {
                 item {
                     val (whole, frac) = MoneyFormatter.splitParts(state.totalBalanceSen)
@@ -321,20 +317,36 @@ fun DashboardScreen(
                     val inRatio = if (state.monthIncomeSen == 0L && state.monthExpenseSen == 0L) 0.5f
                     else (state.monthIncomeSen.toFloat() / totalFlow.toFloat()).coerceIn(0.06f, 0.94f)
 
-                    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(22.dp)) {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                EditorialSectionLabel(text = "Total balance")
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                                ) {
+                                    EditorialSectionLabel(text = "Total balance")
+                                    androidx.compose.material3.IconButton(
+                                        onClick = onToggleHideAmounts,
+                                        modifier = Modifier.testTag("dashboard_privacy_toggle")
+                                    ) {
+                                        Icon(
+                                            imageVector = if (amountsHidden) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                            contentDescription = if (amountsHidden) "Show amounts" else "Hide amounts",
+                                            tint = if (amountsHidden) MaterialTheme.colorScheme.primary else c.textSecondary.copy(alpha = 0.65f),
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    }
+                                }
                                 Row(
                                     modifier = Modifier
                                         .minimumInteractiveComponentSize()
                                         .clip(CircleShape)
                                         .clickable(onClick = onOpenAccounts)
-                                        .padding(horizontal = 6.dp, vertical = 4.dp)
+                                        .padding(horizontal = 4.dp, vertical = 4.dp)
                                         .testTag("dashboard_accounts_link"),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -342,13 +354,13 @@ fun DashboardScreen(
                                     Text(
                                         text = "${state.accountSummaries.size} account${if (state.accountSummaries.size == 1) "" else "s"}",
                                         style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.primary
+                                        color = c.textSecondary
                                     )
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
                                         contentDescription = "View accounts",
                                         tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(14.dp)
+                                        modifier = Modifier.size(13.dp)
                                     )
                                 }
                             }
@@ -359,39 +371,55 @@ fun DashboardScreen(
                             ) {
                                 Text(
                                     text = symbol,
-                                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Medium),
-                                    color = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.padding(bottom = 8.dp)
-                                )
-                                Text(
-                                    text = (if (state.totalBalanceSen < 0L) "-" else "") + whole,
-                                    style = MaterialTheme.typography.displayLarge.copy(
-                                        fontSize = heroFontSize,
-                                        lineHeight = (heroFontSize.value + 4f).sp
-                                    ),
-                                    color = if (state.totalBalanceSen < 0L) c.negative else MaterialTheme.colorScheme.onBackground,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    text = frac,
-                                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Normal),
+                                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Normal),
                                     color = c.textSecondary,
-                                    modifier = Modifier.padding(bottom = 7.dp)
+                                    modifier = Modifier.padding(bottom = 9.dp)
                                 )
+                                if (amountsHidden) {
+                                    Text(
+                                        text = "••••••",
+                                        style = MaterialTheme.typography.displayLarge.copy(
+                                            fontSize = heroFontSize,
+                                            lineHeight = (heroFontSize.value + 4f).sp,
+                                            fontWeight = FontWeight.Medium,
+                                            letterSpacing = 2.sp
+                                        ),
+                                        color = c.textSecondary,
+                                        maxLines = 1
+                                    )
+                                } else {
+                                    Text(
+                                        text = (if (state.totalBalanceSen < 0L) "-" else "") + whole,
+                                        style = MaterialTheme.typography.displayLarge.copy(
+                                            fontSize = heroFontSize,
+                                            lineHeight = (heroFontSize.value + 4f).sp,
+                                            fontWeight = FontWeight.Medium,
+                                            letterSpacing = (-2.0).sp
+                                        ),
+                                        color = if (state.totalBalanceSen < 0L) c.negative else MaterialTheme.colorScheme.onBackground,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        text = frac,
+                                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Normal),
+                                        color = c.textSecondary.copy(alpha = 0.72f),
+                                        modifier = Modifier.padding(bottom = 8.dp)
+                                    )
+                                }
                             }
                         }
 
-                        // Compact Income / Expense pair with rounded dual-tone split bar
+                        // Minimal typographic Income / Expense pair + sleek 3dp split line
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
+                                verticalAlignment = Alignment.Bottom
                             ) {
                                 FlowMetricChip(
                                     label = "Income",
-                                    amount = MoneyFormatter.format(state.monthIncomeSen, currency, includeDecimals = false),
+                                    amount = if (amountsHidden) "••••" else MoneyFormatter.format(state.monthIncomeSen, currency, includeDecimals = false),
                                     icon = Icons.Outlined.ArrowDownward,
                                     accent = c.positive,
                                     tint = c.accentTint,
@@ -400,7 +428,7 @@ fun DashboardScreen(
                                 Spacer(modifier = Modifier.width(12.dp))
                                 FlowMetricChip(
                                     label = "Expenses",
-                                    amount = MoneyFormatter.format(state.monthExpenseSen, currency, includeDecimals = false),
+                                    amount = if (amountsHidden) "••••" else MoneyFormatter.format(state.monthExpenseSen, currency, includeDecimals = false),
                                     icon = Icons.Outlined.ArrowUpward,
                                     accent = c.negative,
                                     tint = c.negativeTint,
@@ -411,7 +439,7 @@ fun DashboardScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(5.dp)
+                                    .height(3.dp)
                                     .clip(CircleShape)
                                     .background(c.surfaceElevated),
                                 horizontalArrangement = Arrangement.spacedBy(3.dp)
@@ -436,60 +464,57 @@ fun DashboardScreen(
                 }
             }
 
-            // 3. Signature Focal Surface — Tactile Spending Pace Chart Card
+            // 3. Signature Focal Chart — Open-canvas Spending Pace (no heavy card border)
             if (state.prefs.showPaceWidget && state.spendingPace != null) {
                 item {
                     val pace = state.spendingPace
                     val deltaPct = pace.deltaVsPreviousPercent
                     val isBetter = deltaPct != null && deltaPct <= 0.0
 
-                    SakuSurfaceCard(cornerRadius = 24.dp, elevation = 3.dp, contentPadding = 20.dp) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        HorizontalDivider(color = c.hairline.copy(alpha = 0.7f), thickness = 0.6.dp)
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.Top
                         ) {
                             Column(modifier = Modifier.weight(1f).padding(end = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 EditorialSectionLabel(text = "Spending pace")
                                 Text(
-                                    text = scrubbedLabel
+                                    text = if (amountsHidden) "••••/day"
+                                    else scrubbedLabel
                                         ?: "${MoneyFormatter.format(pace.dailyAverageSen, currency, includeDecimals = false)}/day",
                                     style = MaterialTheme.typography.titleLarge.copy(
                                         fontFamily = FiraCode,
-                                        fontWeight = FontWeight.SemiBold
+                                        fontWeight = FontWeight.Medium
                                     ),
-                                    color = MaterialTheme.colorScheme.onSurface,
+                                    color = MaterialTheme.colorScheme.onBackground,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
                             if (deltaPct != null) {
-                                Box(
-                                    modifier = Modifier
-                                        .clip(CircleShape)
-                                        .background(if (isBetter) c.accentTint else c.negativeTint)
-                                        .padding(horizontal = 10.dp, vertical = 5.dp)
-                                ) {
-                                    Text(
-                                        text = "${if (isBetter) "↓" else "↑"} ${"%.0f".format(abs(deltaPct))}%",
-                                        style = MaterialTheme.typography.labelSmall.copy(
-                                            fontFamily = FiraCode,
-                                            fontWeight = FontWeight.SemiBold
-                                        ),
-                                        color = if (isBetter) c.onAccentTint else c.onNegativeTint
-                                    )
-                                }
+                                Text(
+                                    text = "${if (isBetter) "↓" else "↑"} ${"%.0f".format(abs(deltaPct))}%",
+                                    style = MaterialTheme.typography.labelMedium.copy(
+                                        fontFamily = FiraCode,
+                                        fontWeight = FontWeight.SemiBold
+                                    ),
+                                    color = if (isBetter) c.positive else c.negative,
+                                    modifier = Modifier.padding(top = 2.dp)
+                                )
                             }
                         }
-
-                        Spacer(modifier = Modifier.height(14.dp))
 
                         if (pace.currentSpendSen == 0L && pace.previousTotalSen == 0L) {
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 18.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                                    .padding(vertical = 12.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Text(
                                     "No spending recorded this month yet.",
@@ -518,7 +543,6 @@ fun DashboardScreen(
                                     scrubbedLabel = "Day ${idx + 1} · ${MoneyFormatter.format(valSen, currency)}"
                                 }
                             )
-                            Spacer(modifier = Modifier.height(10.dp))
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -532,9 +556,9 @@ fun DashboardScreen(
                                 }
                                 pace.projectedEndSen?.let { proj ->
                                     Text(
-                                        text = "Est. ${MoneyFormatter.formatCompact(proj, currency)}",
-                                        style = MonoSmallStyle.copy(fontWeight = FontWeight.Medium),
-                                        color = c.info,
+                                        text = if (amountsHidden) "Est. ••••" else "Est. ${MoneyFormatter.formatCompact(proj, currency)}",
+                                        style = MonoSmallStyle,
+                                        color = c.textSecondary,
                                         maxLines = 1
                                     )
                                 }
@@ -544,19 +568,20 @@ fun DashboardScreen(
                 }
             }
 
-            // 4. Recent Transactions on open canvas with warm tinted category badges
+            // 4. Recent Transactions — Signature Typographic Dot Ledger
             if (state.prefs.showRecentWidget) {
                 item {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        HorizontalDivider(color = c.hairline.copy(alpha = 0.7f), thickness = 0.6.dp)
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             EditorialSectionLabel(text = "Recent")
                             Text(
                                 text = "See all",
-                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier
                                     .minimumInteractiveComponentSize()
@@ -581,13 +606,14 @@ fun DashboardScreen(
                                     categoryIconKey = if (tx.type == TransactionType.TRANSFER) "transfer" else catMap[tx.categoryId]?.iconKey ?: "category",
                                     accountName = acctMap[tx.accountId]?.name ?: "Account",
                                     currencyCode = currency,
-                                    onClick = { onOpenTransaction(tx.id) }
+                                    onClick = { onOpenTransaction(tx.id) },
+                                    amountsHidden = amountsHidden
                                 )
                                 if (idx < recent.lastIndex) {
                                     HorizontalDivider(
-                                        color = c.hairline.copy(alpha = 0.7f),
+                                        color = c.hairline.copy(alpha = 0.5f),
                                         thickness = 0.6.dp,
-                                        modifier = Modifier.padding(start = 52.dp)
+                                        modifier = Modifier.padding(start = 23.dp)
                                     )
                                 }
                             }
@@ -596,10 +622,124 @@ fun DashboardScreen(
                 }
             }
 
-            // Progressive disclosure: calm expandable "More" section
+            // Optional user-enabled Home modules (default OFF to keep Home minimal)
+            if (state.prefs.showUpcomingBillsWidget) {
+                item {
+                    val billsSum = state.billsSummary
+                    val unpaidCount = billsSum?.items?.count { it.status != com.example.domain.BillStatus.PAID } ?: 0
+                    val unpaidSen = billsSum?.unpaidRemainingSen ?: 0L
+                    val overdueCount = billsSum?.overdueCount ?: 0
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(onClick = onOpenBills)
+                            .testTag("dashboard_widget_bills"),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        HorizontalDivider(color = c.hairline.copy(alpha = 0.7f), thickness = 0.6.dp)
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                EditorialSectionLabel("Upcoming bills")
+                                Text(
+                                    text = if (unpaidCount == 0) "All bills settled" else "$unpaidCount unpaid${if (overdueCount > 0) " · $overdueCount overdue" else ""}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (overdueCount > 0) c.negative else c.textSecondary
+                                )
+                            }
+                            Text(
+                                text = if (amountsHidden) "••••" else MoneyFormatter.format(unpaidSen, currency, includeDecimals = false),
+                                style = MaterialTheme.typography.titleMedium.copy(fontFamily = FiraCode, fontWeight = FontWeight.Medium),
+                                color = if (overdueCount > 0) c.negative else MaterialTheme.colorScheme.onBackground
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (state.prefs.showNetWorthWidget) {
+                item {
+                    val nw = state.netWorthSummary
+                    val netSen = nw?.netWorthSen ?: state.totalBalanceSen
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(onClick = onOpenNetWorth)
+                            .testTag("dashboard_widget_net_worth"),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        HorizontalDivider(color = c.hairline.copy(alpha = 0.7f), thickness = 0.6.dp)
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                EditorialSectionLabel("Net worth")
+                                Text(
+                                    text = if (amountsHidden) "Assets •••• · Debt ••••"
+                                    else "Assets ${MoneyFormatter.formatCompact(nw?.totalAssetsSen ?: 0L, currency)} · Debt ${MoneyFormatter.formatCompact(nw?.totalLiabilitiesSen ?: 0L, currency)}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = c.textSecondary
+                                )
+                            }
+                            Text(
+                                text = if (amountsHidden) "••••" else MoneyFormatter.format(netSen, currency, includeDecimals = false),
+                                style = MaterialTheme.typography.titleMedium.copy(fontFamily = FiraCode, fontWeight = FontWeight.Medium),
+                                color = if (netSen >= 0L) c.positive else c.negative
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (state.prefs.showForecastWidget) {
+                item {
+                    val fc = state.forecast
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(onClick = onOpenForecast)
+                            .testTag("dashboard_widget_forecast"),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        HorizontalDivider(color = c.hairline.copy(alpha = 0.7f), thickness = 0.6.dp)
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                EditorialSectionLabel("Month-end forecast")
+                                Text(
+                                    text = when {
+                                        fc == null || !fc.hasEnoughData -> "Add more entries to forecast"
+                                        fc.cashFlowPressureWarning -> "Cash-flow pressure ahead"
+                                        else -> "${fc.confidence.label} confidence"
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (fc?.cashFlowPressureWarning == true) c.warning else c.textSecondary
+                                )
+                            }
+                            if (fc != null && fc.hasEnoughData) {
+                                Text(
+                                    text = if (amountsHidden) "••••" else MoneyFormatter.format(fc.expectedEndBalanceSen, currency, includeDecimals = false),
+                                    style = MaterialTheme.typography.titleMedium.copy(fontFamily = FiraCode, fontWeight = FontWeight.Medium),
+                                    color = if (fc.expectedEndBalanceSen >= 0L) c.info else c.negative
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Progressive disclosure: calm open-canvas "More" section
             item {
                 Column(modifier = Modifier.fillMaxWidth()) {
-                    HorizontalDivider(color = c.hairline.copy(alpha = 0.8f), thickness = 0.7.dp)
+                    HorizontalDivider(color = c.hairline.copy(alpha = 0.7f), thickness = 0.6.dp)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -624,11 +764,11 @@ fun DashboardScreen(
                         enter = expandVertically(spring(dampingRatio = 0.85f)) + fadeIn(),
                         exit = shrinkVertically() + fadeOut()
                     ) {
-                        SakuSurfaceCard(
-                            cornerRadius = 20.dp,
-                            elevation = 1.dp,
-                            contentPadding = 14.dp,
-                            modifier = Modifier.testTag("dashboard_quick_links")
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 8.dp)
+                                .testTag("dashboard_quick_links")
                         ) {
                             val topBudget = state.budgetProgress.firstOrNull()
                             if (topBudget != null) {
@@ -642,7 +782,7 @@ fun DashboardScreen(
                                         .fillMaxWidth()
                                         .minimumInteractiveComponentSize()
                                         .clickable(onClick = onOpenBudgets)
-                                        .padding(vertical = 8.dp, horizontal = 4.dp),
+                                        .padding(vertical = 10.dp),
                                     verticalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     Row(
@@ -653,7 +793,7 @@ fun DashboardScreen(
                                         Text(
                                             topBudget.categoryName,
                                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                                            color = MaterialTheme.colorScheme.onSurface,
+                                            color = MaterialTheme.colorScheme.onBackground,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
                                             modifier = Modifier.weight(1f).padding(end = 8.dp)
@@ -668,10 +808,10 @@ fun DashboardScreen(
                                         progress = topBudget.usedFraction,
                                         expectedPace = topBudget.expectedPaceFraction,
                                         barColor = barColor,
-                                        height = 5.dp
+                                        height = 4.dp
                                     )
                                 }
-                                HorizontalDivider(color = c.hairline.copy(alpha = 0.7f))
+                                HorizontalDivider(color = c.hairline.copy(alpha = 0.5f), thickness = 0.6.dp)
                             }
 
                             QuickModuleRow(
@@ -681,11 +821,11 @@ fun DashboardScreen(
                                 title = "Accounts",
                                 subtitle = "${state.accountSummaries.size} active",
                                 value = MoneyFormatter.formatCompact(state.totalBalanceSen, currency),
-                                valueColor = MaterialTheme.colorScheme.onSurface,
+                                valueColor = MaterialTheme.colorScheme.onBackground,
                                 onClick = onOpenAccounts,
                                 testTag = "dashboard_quick_accounts"
                             )
-                            HorizontalDivider(color = c.hairline.copy(alpha = 0.6f))
+                            HorizontalDivider(color = c.hairline.copy(alpha = 0.45f), thickness = 0.6.dp, modifier = Modifier.padding(start = 30.dp))
 
                             val nw = state.netWorthSummary?.netWorthSen ?: 0L
                             QuickModuleRow(
@@ -699,7 +839,7 @@ fun DashboardScreen(
                                 onClick = onOpenNetWorth,
                                 testTag = "dashboard_quick_net_worth"
                             )
-                            HorizontalDivider(color = c.hairline.copy(alpha = 0.6f))
+                            HorizontalDivider(color = c.hairline.copy(alpha = 0.45f), thickness = 0.6.dp, modifier = Modifier.padding(start = 30.dp))
 
                             val unpaid = state.billsSummary?.unpaidRemainingSen ?: 0L
                             val overdue = state.billsSummary?.overdueCount ?: 0
@@ -710,11 +850,11 @@ fun DashboardScreen(
                                 title = "Bills",
                                 subtitle = if (overdue > 0) "$overdue overdue" else "Unpaid this month",
                                 value = MoneyFormatter.formatCompact(unpaid, currency),
-                                valueColor = if (overdue > 0) c.negative else MaterialTheme.colorScheme.onSurface,
+                                valueColor = if (overdue > 0) c.negative else MaterialTheme.colorScheme.onBackground,
                                 onClick = onOpenBills,
                                 testTag = "dashboard_quick_bills"
                             )
-                            HorizontalDivider(color = c.hairline.copy(alpha = 0.6f))
+                            HorizontalDivider(color = c.hairline.copy(alpha = 0.45f), thickness = 0.6.dp, modifier = Modifier.padding(start = 30.dp))
 
                             val monthlySubs = state.subscriptionSummary?.monthlyTotalSen ?: 0L
                             val activeSubs = state.subscriptionSummary?.activeCount ?: 0
@@ -725,11 +865,11 @@ fun DashboardScreen(
                                 title = "Subscriptions",
                                 subtitle = "$activeSubs active",
                                 value = "${MoneyFormatter.formatCompact(monthlySubs, currency)}/mo",
-                                valueColor = if (monthlySubs > 0L) c.negative else MaterialTheme.colorScheme.onSurface,
+                                valueColor = if (monthlySubs > 0L) c.negative else MaterialTheme.colorScheme.onBackground,
                                 onClick = onOpenSubs,
                                 testTag = "dashboard_quick_subs"
                             )
-                            HorizontalDivider(color = c.hairline.copy(alpha = 0.6f))
+                            HorizontalDivider(color = c.hairline.copy(alpha = 0.45f), thickness = 0.6.dp, modifier = Modifier.padding(start = 30.dp))
 
                             val fc = state.forecast
                             QuickModuleRow(
@@ -743,7 +883,7 @@ fun DashboardScreen(
                                 onClick = onOpenForecast,
                                 testTag = "dashboard_quick_forecast"
                             )
-                            HorizontalDivider(color = c.hairline.copy(alpha = 0.6f))
+                            HorizontalDivider(color = c.hairline.copy(alpha = 0.45f), thickness = 0.6.dp, modifier = Modifier.padding(start = 30.dp))
 
                             val funded = state.goalProgress.count { it.percentComplete >= 100 }
                             QuickModuleRow(
@@ -775,50 +915,47 @@ private fun FlowMetricChip(
     modifier: Modifier = Modifier,
     alignEnd: Boolean = false
 ) {
-    Row(
+    Column(
         modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = if (alignEnd) Arrangement.End else Arrangement.Start
+        horizontalAlignment = if (alignEnd) Alignment.End else Alignment.Start,
+        verticalArrangement = Arrangement.spacedBy(3.dp)
     ) {
-        if (!alignEnd) {
-            SakuCategoryBadge(
-                icon = icon,
-                tint = accent,
-                containerColor = tint,
-                contentDescription = label,
-                size = 34.dp,
-                iconSize = 16.dp
-            )
-            Spacer(modifier = Modifier.width(10.dp))
-        }
-        Column(horizontalAlignment = if (alignEnd) Alignment.End else Alignment.Start) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            if (!alignEnd) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = label,
+                    tint = accent,
+                    modifier = Modifier.size(12.dp)
+                )
+            }
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
                 color = SakuTheme.colors.textSecondary
             )
-            Text(
-                text = amount,
-                style = MaterialTheme.typography.titleMedium.copy(
-                    fontFamily = FiraCode,
-                    fontWeight = FontWeight.SemiBold
-                ),
-                color = accent,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            if (alignEnd) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = label,
+                    tint = accent,
+                    modifier = Modifier.size(12.dp)
+                )
+            }
         }
-        if (alignEnd) {
-            Spacer(modifier = Modifier.width(10.dp))
-            SakuCategoryBadge(
-                icon = icon,
-                tint = accent,
-                containerColor = tint,
-                contentDescription = label,
-                size = 34.dp,
-                iconSize = 16.dp
-            )
-        }
+        Text(
+            text = amount,
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontFamily = FiraCode,
+                fontWeight = FontWeight.Medium
+            ),
+            color = accent,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
@@ -827,7 +964,7 @@ private fun ChartMiniKey(color: Color, label: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         Box(
             modifier = Modifier
-                .size(7.dp)
+                .size(6.dp)
                 .clip(CircleShape)
                 .background(color)
         )
@@ -836,8 +973,9 @@ private fun ChartMiniKey(color: Color, label: String) {
 }
 
 /**
- * Shared warm minimalist ledger row: soft-tinted squircle category badge,
- * merchant primary, category secondary, right-aligned semantic amount.
+ * Saku's signature Typographic Dot Ledger row:
+ * crisp 7.dp semantic dot on the left gutter, merchant primary, category secondary,
+ * tabular right-aligned semantic amount — zero competing icon boxes.
  */
 @Composable
 fun TransactionLedgerRow(
@@ -848,7 +986,8 @@ fun TransactionLedgerRow(
     currencyCode: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    showAccount: Boolean = false
+    showAccount: Boolean = false,
+    amountsHidden: Boolean = false
 ) {
     val c = SakuTheme.colors
     val isIncome = tx.type == TransactionType.INCOME
@@ -856,12 +995,12 @@ fun TransactionLedgerRow(
     val amountColor = when {
         isIncome -> c.positive
         isTransfer -> c.info
-        else -> c.negative
+        else -> MaterialTheme.colorScheme.onBackground
     }
-    val (badgeTint, badgeBg) = when {
-        isIncome -> c.positive to c.accentTint
-        isTransfer -> c.info to c.infoTint
-        else -> SakuIcons.categoryStyle(categoryIconKey)
+    val dotColor = when {
+        isIncome -> c.positive
+        isTransfer -> c.info
+        else -> SakuIcons.categoryStyle(categoryIconKey).first
     }
     val signedAmount = when {
         isIncome -> tx.amountSen
@@ -872,36 +1011,34 @@ fun TransactionLedgerRow(
         modifier = modifier
             .fillMaxWidth()
             .minimumInteractiveComponentSize()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(8.dp))
             .clickable(onClick = onClick)
-            .padding(vertical = 12.dp, horizontal = 2.dp),
+            .padding(vertical = 13.dp, horizontal = 2.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(
             modifier = Modifier.weight(1f),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            SakuCategoryBadge(
-                icon = SakuIcons.forCategory(categoryIconKey),
-                tint = badgeTint,
-                containerColor = badgeBg,
-                contentDescription = categoryName,
-                size = 40.dp,
-                iconSize = 19.dp
+            Box(
+                modifier = Modifier
+                    .size(7.dp)
+                    .clip(CircleShape)
+                    .background(dotColor)
             )
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = tx.merchant,
-                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Normal),
                     color = MaterialTheme.colorScheme.onBackground,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = if (showAccount) "$categoryName · $accountName" else categoryName,
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.labelSmall,
                     color = c.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -910,11 +1047,14 @@ fun TransactionLedgerRow(
         }
         Spacer(modifier = Modifier.width(12.dp))
         Text(
-            text = if (isTransfer) MoneyFormatter.format(signedAmount, currencyCode)
-            else MoneyFormatter.format(signedAmount, currencyCode, showSign = true),
+            text = when {
+                amountsHidden -> "••••"
+                isTransfer -> MoneyFormatter.format(signedAmount, currencyCode)
+                else -> MoneyFormatter.format(signedAmount, currencyCode, showSign = true)
+            },
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontFamily = FiraCode,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.Medium
             ),
             color = amountColor,
             maxLines = 1
@@ -975,9 +1115,9 @@ private fun QuickModuleRow(
         modifier = Modifier
             .fillMaxWidth()
             .minimumInteractiveComponentSize()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(8.dp))
             .clickable(onClick = onClick)
-            .padding(vertical = 10.dp, horizontal = 4.dp)
+            .padding(vertical = 12.dp, horizontal = 2.dp)
             .let { if (testTag != null) it.testTag(testTag) else it },
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
@@ -987,22 +1127,20 @@ private fun QuickModuleRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            SakuCategoryBadge(
-                icon = icon,
-                tint = iconTint,
-                containerColor = badgeBg,
+            Icon(
+                imageVector = icon,
                 contentDescription = title,
-                size = 36.dp,
-                iconSize = 18.dp
+                tint = iconTint,
+                modifier = Modifier.size(18.dp)
             )
             Column(modifier = Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium), color = MaterialTheme.colorScheme.onSurface)
+                Text(title, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium), color = MaterialTheme.colorScheme.onBackground)
                 Text(subtitle, style = MaterialTheme.typography.labelSmall, color = SakuTheme.colors.textSecondary)
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(value, style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FiraCode, fontWeight = FontWeight.Medium), color = valueColor)
-            Icon(Icons.Outlined.ChevronRight, contentDescription = title, tint = SakuTheme.colors.textSecondary, modifier = Modifier.size(16.dp))
+            Text(value, style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FiraCode, fontWeight = FontWeight.Normal), color = valueColor)
+            Icon(Icons.Outlined.ChevronRight, contentDescription = title, tint = SakuTheme.colors.textSecondary.copy(alpha = 0.7f), modifier = Modifier.size(16.dp))
         }
     }
 }

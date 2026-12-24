@@ -117,7 +117,7 @@ fun SpendingPaceChart(
 ) {
     val expenseColor = SakuTheme.colors.negative
     val historyColor = SakuTheme.colors.info
-    val bg = MaterialTheme.colorScheme.surface
+    val bg = MaterialTheme.colorScheme.background
     val hairline = SakuTheme.colors.hairline
     var selectedIdx by remember(actualSeries) { mutableStateOf(actualSeries.lastIndex.coerceAtLeast(0)) }
 
@@ -129,7 +129,7 @@ fun SpendingPaceChart(
     Canvas(
         modifier = modifier
             .fillMaxWidth()
-            .height(152.dp)
+            .height(144.dp)
             .pointerInput(actualSeries) {
                 detectTapGestures { offset ->
                     if (actualSeries.isNotEmpty()) {
@@ -156,39 +156,39 @@ fun SpendingPaceChart(
     ) {
         val leftPad = 2.dp.toPx()
         val rightPad = 6.dp.toPx()
-        val topPad = 14.dp.toPx()
-        val bottomPad = 10.dp.toPx()
+        val topPad = 12.dp.toPx()
+        val bottomPad = 8.dp.toPx()
         val chartW = (size.width - leftPad - rightPad).coerceAtLeast(1f)
         val chartH = (size.height - topPad - bottomPad).coerceAtLeast(1f)
         val baseY = topPad + chartH
-        val dashEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f), 0f)
+        val dashEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f), 0f)
 
-        // Two subtle horizontal guides
+        // Single whisper-thin horizontal guide + crisp baseline
         drawLine(
-            color = hairline.copy(alpha = 0.55f),
+            color = hairline.copy(alpha = 0.42f),
             start = Offset(leftPad, topPad + chartH * 0.5f),
             end = Offset(size.width - rightPad, topPad + chartH * 0.5f),
-            strokeWidth = 0.8.dp.toPx(),
-            pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 6f), 0f)
+            strokeWidth = 0.6.dp.toPx(),
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(3f, 7f), 0f)
         )
         drawLine(
-            color = hairline,
+            color = hairline.copy(alpha = 0.85f),
             start = Offset(leftPad, baseY),
             end = Offset(size.width - rightPad, baseY),
-            strokeWidth = 1.dp.toPx()
+            strokeWidth = 0.7.dp.toPx()
         )
 
         val steps = (totalDays - 1).coerceAtLeast(1).toFloat()
         fun xFor(idx: Int): Float = leftPad + (idx / steps).coerceIn(0f, 1f) * chartW
         fun yFor(value: Long): Float = baseY - (value.toFloat() / maxVal).coerceIn(0f, 1f) * chartH
 
-        // Historical comparison curve (subtle slate mist dashed)
+        // Historical comparison curve (subtle dashed slate mist)
         if (previousSeries.size >= 2) {
             val prevPath = buildLinearOrSmoothPath(previousSeries.mapIndexed { i, v -> Offset(xFor(i), yFor(v)) })
             drawPath(
                 path = prevPath,
-                color = historyColor.copy(alpha = 0.55f),
-                style = Stroke(width = 1.5.dp.toPx(), pathEffect = dashEffect, cap = StrokeCap.Round)
+                color = historyColor.copy(alpha = 0.45f),
+                style = Stroke(width = 1.25.dp.toPx(), pathEffect = dashEffect, cap = StrokeCap.Round)
             )
         }
 
@@ -197,21 +197,21 @@ fun SpendingPaceChart(
             val startPt = Offset(xFor(actualSeries.lastIndex), yFor(actualSeries.last()))
             val endPt = Offset(xFor(totalDays - 1), yFor(projectedEndSen))
             drawLine(
-                color = expenseColor.copy(alpha = 0.45f),
+                color = expenseColor.copy(alpha = 0.40f),
                 start = startPt,
                 end = endPt,
-                strokeWidth = 1.8.dp.toPx(),
+                strokeWidth = 1.4.dp.toPx(),
                 pathEffect = dashEffect,
                 cap = StrokeCap.Round
             )
             drawCircle(
                 color = expenseColor.copy(alpha = 0.55f),
-                radius = 3.dp.toPx(),
+                radius = 2.5.dp.toPx(),
                 center = endPt
             )
         }
 
-        // Actual smooth curve + delicate vertical area gradient
+        // Actual smooth curve + delicate vertical wash
         if (actualSeries.size >= 2) {
             val points = actualSeries.mapIndexed { i, v -> Offset(xFor(i), yFor(v)) }
             val linePath = buildLinearOrSmoothPath(points)
@@ -224,7 +224,7 @@ fun SpendingPaceChart(
             drawPath(
                 path = areaPath,
                 brush = Brush.verticalGradient(
-                    colors = listOf(expenseColor.copy(alpha = 0.24f), Color.Transparent),
+                    colors = listOf(expenseColor.copy(alpha = 0.14f), Color.Transparent),
                     startY = topPad,
                     endY = baseY
                 )
@@ -232,24 +232,24 @@ fun SpendingPaceChart(
             drawPath(
                 path = linePath,
                 color = expenseColor,
-                style = Stroke(width = 2.6.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+                style = Stroke(width = 2.1.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
             )
         }
 
-        // Tactile glowing node at active / latest point
+        // Crisp hairline cursor + refined ring node at active point
         if (actualSeries.isNotEmpty()) {
             val safeIdx = selectedIdx.coerceIn(0, actualSeries.lastIndex)
             val activeX = xFor(safeIdx)
             val activeY = yFor(actualSeries[safeIdx])
             drawLine(
-                color = expenseColor.copy(alpha = 0.22f),
+                color = hairline.copy(alpha = 0.7f),
                 start = Offset(activeX, topPad),
                 end = Offset(activeX, baseY),
-                strokeWidth = 1.dp.toPx()
+                strokeWidth = 0.7.dp.toPx()
             )
-            drawCircle(color = expenseColor.copy(alpha = 0.20f), radius = 10.dp.toPx(), center = Offset(activeX, activeY))
-            drawCircle(color = bg, radius = 5.5.dp.toPx(), center = Offset(activeX, activeY))
-            drawCircle(color = expenseColor, radius = 3.8.dp.toPx(), center = Offset(activeX, activeY))
+            drawCircle(color = expenseColor.copy(alpha = 0.16f), radius = 8.dp.toPx(), center = Offset(activeX, activeY))
+            drawCircle(color = bg, radius = 4.5.dp.toPx(), center = Offset(activeX, activeY))
+            drawCircle(color = expenseColor, radius = 3.dp.toPx(), center = Offset(activeX, activeY))
         }
     }
 }

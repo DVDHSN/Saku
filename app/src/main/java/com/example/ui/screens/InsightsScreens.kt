@@ -382,11 +382,15 @@ fun InsightsOverviewScreen(
                         }
                     }
 
-                    // 2. Signature Cash Flow Chart Card (Income sage, Expense terracotta, Savings slate mist)
+                    // 2. Signature Cash Flow Chart (open-canvas editorial print style)
                     item {
-                        SakuSurfaceCard(cornerRadius = 24.dp, elevation = 3.dp, contentPadding = 20.dp) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            HorizontalDivider(color = c.hairline.copy(alpha = 0.7f), thickness = 0.6.dp)
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -397,12 +401,10 @@ fun InsightsOverviewScreen(
                                     LegendDot("Net", c.info)
                                 }
                             }
-                            Spacer(modifier = Modifier.height(14.dp))
                             CashFlowBarOverlayChart(
                                 incomeSeries = state.fourMonthSeries.map { it.incomeSen },
                                 expenseSeries = state.fourMonthSeries.map { it.expenseSen }
                             )
-                            Spacer(modifier = Modifier.height(8.dp))
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceAround
@@ -414,10 +416,11 @@ fun InsightsOverviewScreen(
                                             fontFamily = FiraCode,
                                             fontWeight = if (idx == state.fourMonthSeries.lastIndex) FontWeight.Bold else FontWeight.Normal
                                         ),
-                                        color = if (idx == state.fourMonthSeries.lastIndex) MaterialTheme.colorScheme.onSurface else c.textSecondary
+                                        color = if (idx == state.fourMonthSeries.lastIndex) MaterialTheme.colorScheme.onBackground else c.textSecondary
                                     )
                                 }
                             }
+                            HorizontalDivider(color = c.hairline.copy(alpha = 0.7f), thickness = 0.6.dp)
                         }
                     }
 
@@ -475,7 +478,7 @@ fun InsightsOverviewScreen(
                                 trailingColor = if (state.monthExpenseSen > 0L) c.negative else c.textSecondary,
                                 onClick = { onNavigateTab(1) }
                             )
-                            HorizontalDivider(color = c.hairline.copy(alpha = 0.65f), thickness = 0.6.dp, modifier = Modifier.padding(start = 52.dp))
+                            HorizontalDivider(color = c.hairline.copy(alpha = 0.5f), thickness = 0.6.dp, modifier = Modifier.padding(start = 30.dp))
 
                             if (health != null) {
                                 val scoreColor = when {
@@ -483,18 +486,13 @@ fun InsightsOverviewScreen(
                                     health.totalScore >= 45 -> c.warning
                                     else -> c.negative
                                 }
-                                val scoreBg = when {
-                                    health.totalScore >= 75 -> c.accentTint
-                                    health.totalScore >= 45 -> c.warningTint
-                                    else -> c.negativeTint
-                                }
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .minimumInteractiveComponentSize()
-                                        .clip(RoundedCornerShape(12.dp))
+                                        .clip(RoundedCornerShape(8.dp))
                                         .clickable { showHealthDetail = !showHealthDetail }
-                                        .padding(vertical = 12.dp, horizontal = 2.dp),
+                                        .padding(vertical = 13.dp, horizontal = 2.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
@@ -502,17 +500,15 @@ fun InsightsOverviewScreen(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                                     ) {
-                                        SakuCategoryBadge(
-                                            icon = Icons.Outlined.Shield,
-                                            tint = scoreColor,
-                                            containerColor = scoreBg,
+                                        Icon(
+                                            imageVector = Icons.Outlined.Shield,
                                             contentDescription = "Financial health",
-                                            size = 38.dp,
-                                            iconSize = 18.dp
+                                            tint = scoreColor,
+                                            modifier = Modifier.size(18.dp)
                                         )
                                         Text(
                                             "Financial health",
-                                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Normal),
                                             color = MaterialTheme.colorScheme.onBackground
                                         )
                                     }
@@ -522,7 +518,7 @@ fun InsightsOverviewScreen(
                                     ) {
                                         Text(
                                             "${health.totalScore}/100 · ${health.label}",
-                                            style = MaterialTheme.typography.labelMedium.copy(fontFamily = FiraCode, fontWeight = FontWeight.SemiBold),
+                                            style = MaterialTheme.typography.labelMedium.copy(fontFamily = FiraCode, fontWeight = FontWeight.Medium),
                                             color = scoreColor
                                         )
                                         Icon(
@@ -535,8 +531,8 @@ fun InsightsOverviewScreen(
                                 }
                                 AnimatedVisibility(visible = showHealthDetail) {
                                     SakuSurfaceCard(
-                                        cornerRadius = 18.dp,
-                                        elevation = 1.dp,
+                                        cornerRadius = 16.dp,
+                                        elevation = 0.dp,
                                         contentPadding = 16.dp,
                                         modifier = Modifier.padding(bottom = 12.dp)
                                     ) {
@@ -608,7 +604,7 @@ fun InsightsOverviewScreen(
                                         }
                                     }
                                 }
-                                HorizontalDivider(color = c.hairline.copy(alpha = 0.65f), thickness = 0.6.dp, modifier = Modifier.padding(start = 52.dp))
+                                HorizontalDivider(color = c.hairline.copy(alpha = 0.5f), thickness = 0.6.dp, modifier = Modifier.padding(start = 30.dp))
                             }
 
                             InsightsDrilldownRow(
@@ -620,7 +616,7 @@ fun InsightsOverviewScreen(
                                 trailingColor = c.textSecondary,
                                 onClick = { onNavigateTab(2) }
                             )
-                            HorizontalDivider(color = c.hairline.copy(alpha = 0.65f), thickness = 0.6.dp, modifier = Modifier.padding(start = 52.dp))
+                            HorizontalDivider(color = c.hairline.copy(alpha = 0.5f), thickness = 0.6.dp, modifier = Modifier.padding(start = 30.dp))
 
                             val fc = state.forecast
                             InsightsDrilldownRow(
@@ -1335,9 +1331,9 @@ private fun InsightsDrilldownRow(
         modifier = Modifier
             .fillMaxWidth()
             .minimumInteractiveComponentSize()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(8.dp))
             .clickable(onClick = onClick)
-            .padding(vertical = 12.dp, horizontal = 2.dp),
+            .padding(vertical = 13.dp, horizontal = 2.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -1345,17 +1341,15 @@ private fun InsightsDrilldownRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            SakuCategoryBadge(
-                icon = icon,
-                tint = iconTint,
-                containerColor = badgeBg,
+            Icon(
+                imageVector = icon,
                 contentDescription = title,
-                size = 38.dp,
-                iconSize = 18.dp
+                tint = iconTint,
+                modifier = Modifier.size(18.dp)
             )
             Text(
                 text = title,
-                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Normal),
                 color = MaterialTheme.colorScheme.onBackground
             )
         }
@@ -1365,13 +1359,13 @@ private fun InsightsDrilldownRow(
         ) {
             Text(
                 text = trailing,
-                style = MaterialTheme.typography.labelLarge.copy(fontFamily = FiraCode, fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.labelLarge.copy(fontFamily = FiraCode, fontWeight = FontWeight.Medium),
                 color = trailingColor
             )
             Icon(
                 imageVector = Icons.Outlined.ChevronRight,
                 contentDescription = title,
-                tint = SakuTheme.colors.textSecondary,
+                tint = SakuTheme.colors.textSecondary.copy(alpha = 0.7f),
                 modifier = Modifier.size(16.dp)
             )
         }

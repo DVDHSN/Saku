@@ -59,10 +59,8 @@ import com.example.ui.ImportUiState
 import com.example.ui.SakuUiState
 import com.example.ui.components.EditorialCalloutBlock
 import com.example.ui.components.EditorialSectionLabel
-import com.example.ui.components.SakuCategoryBadge
 import com.example.ui.components.SakuHairlineButton
 import com.example.ui.components.SakuPrimaryButton
-import com.example.ui.components.SakuSurfaceCard
 import com.example.ui.theme.MonoSmallStyle
 import com.example.ui.theme.SakuTheme
 
@@ -163,20 +161,24 @@ fun ImportCentreScreen(
                     }
                 }
 
-                // Encrypted Local Backup Card
+                // Encrypted Local Backup Section (open canvas)
                 item {
                     val c = SakuTheme.colors
-                    SakuSurfaceCard(cornerRadius = 22.dp, elevation = 2.dp, contentPadding = 16.dp) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            SakuCategoryBadge(
-                                icon = Icons.Outlined.Lock,
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        HorizontalDivider(color = c.hairline.copy(alpha = 0.7f), thickness = 0.6.dp)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier.padding(top = 4.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Lock,
                                 contentDescription = "Encrypted vault backup",
                                 tint = c.positive,
-                                containerColor = c.accentTint,
-                                size = 40.dp
+                                modifier = Modifier.size(20.dp)
                             )
                             Column {
-                                Text("Encrypted vault backup", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onSurface)
+                                Text("Encrypted vault backup", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium), color = MaterialTheme.colorScheme.onSurface)
                                 Text(
                                     "AES-256-GCM · ${if (state.prefs.lastBackupTimestamp > 0L) "Last: ${DateHelpers.formatFullDate(state.prefs.lastBackupTimestamp)}" else "Not backed up yet"}",
                                     style = MaterialTheme.typography.labelSmall,
@@ -184,10 +186,9 @@ fun ImportCentreScreen(
                                 )
                             }
                         }
-                        Spacer(modifier = Modifier.height(6.dp))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             SakuPrimaryButton(
                                 onClick = { backupCreator.launch("saku_backup_${DateHelpers.currentMonthKey()}.saku") },
@@ -207,26 +208,27 @@ fun ImportCentreScreen(
                     }
                 }
 
-                // File Anchor Card for CSV/PDF import
+                // Statement Import Section (open canvas)
                 item {
                     val c = SakuTheme.colors
                     val doc = importState.document
-                    SakuSurfaceCard(cornerRadius = 22.dp, elevation = 1.dp, contentPadding = 16.dp) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        HorizontalDivider(color = c.hairline.copy(alpha = 0.7f), thickness = 0.6.dp)
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier.padding(top = 4.dp)
                         ) {
-                            SakuCategoryBadge(
-                                icon = if (doc == null) Icons.Outlined.UploadFile else Icons.Outlined.Description,
+                            Icon(
+                                imageVector = if (doc == null) Icons.Outlined.UploadFile else Icons.Outlined.Description,
                                 contentDescription = "Import statement",
                                 tint = c.info,
-                                containerColor = c.infoTint,
-                                size = 40.dp
+                                modifier = Modifier.size(20.dp)
                             )
                             Column {
                                 Text(
                                     text = doc?.fileName ?: "Import bank statement",
-                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
                                     color = MaterialTheme.colorScheme.onSurface,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -239,10 +241,9 @@ fun ImportCentreScreen(
                                 )
                             }
                         }
-                        Spacer(modifier = Modifier.height(6.dp))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             SakuHairlineButton(
                                 onClick = { csvPicker.launch(arrayOf("text/*", "text/csv", "application/csv", "*/*")) },

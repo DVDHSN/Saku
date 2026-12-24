@@ -56,7 +56,6 @@ import com.example.ui.SakuUiState
 import com.example.ui.components.EditorialCalloutBlock
 import com.example.ui.components.EditorialSectionLabel
 import com.example.ui.components.HairlineUnderlineTabs
-import com.example.ui.components.SakuSurfaceCard
 import com.example.ui.theme.FiraCode
 import com.example.ui.theme.SakuTheme
 
@@ -235,29 +234,27 @@ fun ForecastScreen(
                         }
                     }
 
-                    // Projected Balance Timeline
+                    // Projected Balance Timeline (open canvas)
                     if (forecast.balanceTimeline.size >= 2) {
                         item {
-                            SakuSurfaceCard(cornerRadius = 24.dp, elevation = 3.dp) {
-                                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    EditorialSectionLabel("Projected balance trajectory")
-                                    ForecastTimelineChart(
-                                        values = forecast.balanceTimeline.map { it.second },
-                                        lineColor = if (forecast.cashFlowPressureWarning) c.warning else c.info
-                                    )
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween
-                                    ) {
-                                        forecast.balanceTimeline.forEach { (label, balanceSen) ->
-                                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                                Text(label, style = MaterialTheme.typography.labelSmall, color = c.textSecondary)
-                                                Text(
-                                                    MoneyFormatter.formatCompact(balanceSen, currency),
-                                                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = FiraCode),
-                                                    color = MaterialTheme.colorScheme.onBackground
-                                                )
-                                            }
+                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                EditorialSectionLabel("Projected balance trajectory")
+                                ForecastTimelineChart(
+                                    values = forecast.balanceTimeline.map { it.second },
+                                    lineColor = if (forecast.cashFlowPressureWarning) c.warning else c.info
+                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    forecast.balanceTimeline.forEach { (label, balanceSen) ->
+                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                            Text(label, style = MaterialTheme.typography.labelSmall, color = c.textSecondary)
+                                            Text(
+                                                MoneyFormatter.formatCompact(balanceSen, currency),
+                                                style = MaterialTheme.typography.labelSmall.copy(fontFamily = FiraCode),
+                                                color = MaterialTheme.colorScheme.onBackground
+                                            )
                                         }
                                     }
                                 }

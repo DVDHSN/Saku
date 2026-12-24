@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -50,7 +52,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -81,17 +86,17 @@ fun SakuBottomNav(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surface,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        shadowElevation = 6.dp,
+        color = MaterialTheme.colorScheme.background,
+        contentColor = MaterialTheme.colorScheme.onBackground,
+        shadowElevation = 0.dp,
         tonalElevation = 0.dp
     ) {
         Column(modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars)) {
-            HorizontalDivider(color = SakuTheme.colors.hairline.copy(alpha = 0.85f), thickness = 0.7.dp)
+            HorizontalDivider(color = SakuTheme.colors.hairline.copy(alpha = 0.7f), thickness = 0.6.dp)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -100,48 +105,55 @@ fun SakuBottomNav(
                         (dest == PrimaryDestination.INSIGHTS && currentRoute in listOf("insights", "spending", "trends", "forecast")) ||
                         (dest == PrimaryDestination.PLANNING && currentRoute in listOf("planning", "goals", "bills", "subs")) ||
                         (dest == PrimaryDestination.ACTIVITY && currentRoute in listOf("activity", "accounts", "net_worth"))
-                    val iconTint = if (selected) MaterialTheme.colorScheme.primary else SakuTheme.colors.textSecondary
-                    val labelTint = if (selected) MaterialTheme.colorScheme.onSurface else SakuTheme.colors.textSecondary
+                    val iconTint = if (selected) MaterialTheme.colorScheme.onBackground else SakuTheme.colors.textSecondary.copy(alpha = 0.72f)
+                    val labelTint = if (selected) MaterialTheme.colorScheme.onBackground else SakuTheme.colors.textSecondary.copy(alpha = 0.78f)
                     Column(
                         modifier = Modifier
                             .weight(1f)
                             .minimumInteractiveComponentSize()
-                            .clip(RoundedCornerShape(14.dp))
+                            .clip(RoundedCornerShape(12.dp))
                             .clickable(
                                 role = Role.Tab,
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = ripple(bounded = true)
                             ) { onNavigate(dest) }
                             .testTag("nav_${dest.route}")
-                            .padding(vertical = 4.dp),
+                            .padding(vertical = 6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .width(48.dp)
-                                .height(28.dp)
-                                .clip(CircleShape)
-                                .background(if (selected) SakuTheme.colors.accentTint else Color.Transparent),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = if (selected) dest.iconFilled else dest.iconOutlined,
-                                contentDescription = dest.label,
-                                tint = iconTint,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
+                        Icon(
+                            imageVector = if (selected) dest.iconFilled else dest.iconOutlined,
+                            contentDescription = dest.label,
+                            tint = iconTint,
+                            modifier = Modifier.size(20.dp)
+                        )
                         Text(
                             text = dest.label,
                             style = MaterialTheme.typography.labelSmall.copy(
-                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                                letterSpacing = TextUnit(0.1f, TextUnitType.Sp)
+                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                                letterSpacing = TextUnit(0.15f, TextUnitType.Sp)
                             ),
                             color = labelTint,
                             maxLines = 1,
                             softWrap = false,
                             overflow = TextOverflow.Ellipsis
+                        )
+                        val animatedDot = animateFloatAsState(
+                            targetValue = if (selected) 1f else 0f,
+                            animationSpec = spring(dampingRatio = 0.65f, stiffness = 480f),
+                            label = "nav_dot_${dest.route}"
+                        ).value
+                        Box(
+                            modifier = Modifier
+                                .size(4.dp)
+                                .graphicsLayer {
+                                    scaleX = animatedDot
+                                    scaleY = animatedDot
+                                    alpha = animatedDot
+                                }
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.primary)
                         )
                     }
                 }
@@ -155,15 +167,19 @@ fun SakuQuickAddFab(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val haptic = LocalHapticFeedback.current
     Surface(
-        onClick = onClick,
+        onClick = {
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            onClick()
+        },
         modifier = modifier
-            .size(54.dp)
+            .size(52.dp)
             .testTag("quick_add_fab"),
-        shape = RoundedCornerShape(18.dp),
+        shape = CircleShape,
         color = MaterialTheme.colorScheme.primary,
         contentColor = MaterialTheme.colorScheme.onPrimary,
-        shadowElevation = 6.dp
+        shadowElevation = 2.dp
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(
@@ -176,21 +192,38 @@ fun SakuQuickAddFab(
 }
 
 /**
- * Selective tactile surface container used ONLY for key focal visual compositions
- * (hero chart cards, monthly summary card) to give Saku warm depth without card overload.
+ * Quiet signature dot indicator used across Saku's typographic ledger rows.
+ */
+@Composable
+fun LedgerDot(
+    color: Color,
+    size: Dp = 7.dp,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(color)
+    )
+}
+
+/**
+ * Whisper-flat tonal plane used selectively for focal charts and summary groupings.
+ * Replaces heavy Material elevation and thick borders with quiet editorial depth.
  */
 @Composable
 fun SakuSurfaceCard(
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.surface,
-    cornerRadius: Dp = 22.dp,
-    elevation: Dp = 2.dp,
+    cornerRadius: Dp = 18.dp,
+    elevation: Dp = 0.dp,
     contentPadding: Dp = 18.dp,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val shape = RoundedCornerShape(cornerRadius)
-    val border = BorderStroke(0.8.dp, SakuTheme.colors.hairline.copy(alpha = 0.85f))
+    val border = BorderStroke(0.6.dp, SakuTheme.colors.hairline.copy(alpha = 0.55f))
     if (onClick != null) {
         Surface(
             onClick = onClick,
@@ -198,7 +231,7 @@ fun SakuSurfaceCard(
             shape = shape,
             color = containerColor,
             contentColor = MaterialTheme.colorScheme.onSurface,
-            shadowElevation = elevation,
+            shadowElevation = if (elevation > 0.dp) 0.dp else 0.dp,
             border = border
         ) {
             Column(
@@ -212,7 +245,7 @@ fun SakuSurfaceCard(
             shape = shape,
             color = containerColor,
             contentColor = MaterialTheme.colorScheme.onSurface,
-            shadowElevation = elevation,
+            shadowElevation = 0.dp,
             border = border
         ) {
             Column(
@@ -224,7 +257,7 @@ fun SakuSurfaceCard(
 }
 
 /**
- * Soft-tinted squircle badge for category / transaction indicators.
+ * Refined minimal circular icon badge — softer and calmer than rounded-square boxes.
  */
 @Composable
 fun SakuCategoryBadge(
@@ -232,15 +265,15 @@ fun SakuCategoryBadge(
     tint: Color,
     containerColor: Color,
     contentDescription: String?,
-    size: Dp = 40.dp,
-    iconSize: Dp = 19.dp,
+    size: Dp = 36.dp,
+    iconSize: Dp = 17.dp,
     modifier: Modifier = Modifier
 ) {
     Box(
         modifier = modifier
             .size(size)
-            .clip(RoundedCornerShape(13.dp))
-            .background(containerColor),
+            .clip(CircleShape)
+            .background(containerColor.copy(alpha = 0.65f)),
         contentAlignment = Alignment.Center
     ) {
         Icon(
@@ -261,10 +294,10 @@ fun EditorialSectionLabel(
     Text(
         text = text.uppercase(),
         style = MaterialTheme.typography.labelSmall.copy(
-            fontWeight = FontWeight.SemiBold
+            fontWeight = FontWeight.Medium
         ),
         color = color,
-        letterSpacing = TextUnit(1.0f, TextUnitType.Sp),
+        letterSpacing = TextUnit(1.1f, TextUnitType.Sp),
         modifier = modifier
     )
 }
@@ -283,12 +316,12 @@ fun LeftAccentCallout(
     ) {
         Box(
             modifier = Modifier
-                .width(3.dp)
+                .width(2.dp)
                 .height(IntrinsicPlaceholder)
                 .clip(CircleShape)
                 .background(accentColor)
         )
-        Spacer(modifier = Modifier.width(14.dp))
+        Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             content()
         }
@@ -304,15 +337,12 @@ fun EditorialCalloutBlock(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(end = 14.dp, top = 12.dp, bottom = 12.dp)
+            .padding(vertical = 6.dp)
             .height(IntrinsicSize.Min)
     ) {
         Box(
             modifier = Modifier
-                .padding(start = 12.dp)
-                .width(3.dp)
+                .width(2.dp)
                 .fillMaxHeight()
                 .clip(CircleShape)
                 .background(accentColor)
@@ -320,14 +350,14 @@ fun EditorialCalloutBlock(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .padding(start = 12.dp)
+                .padding(start = 14.dp, top = 1.dp, bottom = 1.dp)
         ) {
             content()
         }
     }
 }
 
-private val IntrinsicPlaceholder = 36.dp
+private val IntrinsicPlaceholder = 32.dp
 
 @Composable
 fun BulletPaceGauge(
@@ -335,7 +365,7 @@ fun BulletPaceGauge(
     expectedPace: Float?,
     barColor: Color,
     modifier: Modifier = Modifier,
-    height: Dp = 6.dp
+    height: Dp = 4.dp
 ) {
     val clamped = progress.coerceIn(0f, 1f)
     BoxWithConstraints(
@@ -363,14 +393,14 @@ fun BulletPaceGauge(
             }
         }
         if (expectedPace != null && expectedPace in 0.01f..0.99f) {
-            val offsetX = totalWidth * expectedPace - 1.dp
+            val offsetX = totalWidth * expectedPace - 0.75.dp
             Box(
                 modifier = Modifier
                     .offset(x = offsetX)
-                    .width(2.dp)
-                    .height(height + 8.dp)
+                    .width(1.5.dp)
+                    .height(height + 7.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f))
+                    .background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f))
             )
         }
     }
@@ -400,26 +430,26 @@ fun HairlineUnderlineTabs(
                     Text(
                         text = title,
                         style = MaterialTheme.typography.labelLarge.copy(
-                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                             letterSpacing = TextUnit(0.1f, TextUnitType.Sp)
                         ),
-                        color = if (isSelected) MaterialTheme.colorScheme.onBackground else SakuTheme.colors.textSecondary,
+                        color = if (isSelected) activeColor else SakuTheme.colors.textSecondary,
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(vertical = 12.dp, horizontal = 2.dp)
+                        modifier = Modifier.padding(vertical = 11.dp, horizontal = 2.dp)
                     )
                     Box(
                         modifier = Modifier
-                            .width(36.dp)
-                            .height(2.5.dp)
+                            .width(22.dp)
+                            .height(2.dp)
                             .clip(CircleShape)
                             .background(if (isSelected) activeColor else Color.Transparent)
                     )
                 }
             }
         }
-        HorizontalDivider(color = SakuTheme.colors.hairline, thickness = 0.7.dp)
+        HorizontalDivider(color = SakuTheme.colors.hairline.copy(alpha = 0.7f), thickness = 0.6.dp)
     }
 }
 
@@ -428,14 +458,14 @@ fun SakuOfflineBadge(modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .clip(CircleShape)
-            .background(SakuTheme.colors.accentTint)
+            .background(SakuTheme.colors.accentTint.copy(alpha = 0.7f))
             .padding(horizontal = 10.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Box(
             modifier = Modifier
-                .size(6.dp)
+                .size(5.dp)
                 .clip(CircleShape)
                 .background(SakuTheme.colors.positive)
         )
@@ -443,7 +473,7 @@ fun SakuOfflineBadge(modifier: Modifier = Modifier) {
             text = "OFFLINE",
             style = MaterialTheme.typography.labelSmall,
             color = SakuTheme.colors.onAccentTint,
-            letterSpacing = TextUnit(0.8f, TextUnitType.Sp)
+            letterSpacing = TextUnit(0.9f, TextUnitType.Sp)
         )
     }
 }
@@ -452,7 +482,7 @@ fun SakuOfflineBadge(modifier: Modifier = Modifier) {
 fun SakuHairlineButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    containerColor: Color = MaterialTheme.colorScheme.surface,
+    containerColor: Color = Color.Transparent,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     borderColor: Color = SakuTheme.colors.hairline,
     content: @Composable RowScope.() -> Unit
@@ -460,11 +490,11 @@ fun SakuHairlineButton(
     Surface(
         onClick = onClick,
         modifier = modifier.height(48.dp),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(12.dp),
         color = containerColor,
         contentColor = contentColor,
-        shadowElevation = if (containerColor == Color.Transparent) 0.dp else 1.dp,
-        border = BorderStroke(0.9.dp, borderColor)
+        shadowElevation = 0.dp,
+        border = BorderStroke(0.7.dp, borderColor)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp),
@@ -488,13 +518,13 @@ fun SakuPrimaryButton(
         modifier = modifier
             .fillMaxWidth()
             .height(52.dp),
-        shape = RoundedCornerShape(16.dp),
+        shape = CircleShape,
         color = if (enabled) MaterialTheme.colorScheme.primary else SakuTheme.colors.surfaceElevated,
         contentColor = if (enabled) MaterialTheme.colorScheme.onPrimary else SakuTheme.colors.textSecondary,
-        shadowElevation = if (enabled) 2.dp else 0.dp
+        shadowElevation = 0.dp
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 20.dp),
+            modifier = Modifier.padding(horizontal = 22.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
             content = content
@@ -511,7 +541,7 @@ fun SakuAccentStrip(
     Row(modifier = modifier.fillMaxWidth()) {
         Box(
             modifier = Modifier
-                .width(3.dp)
+                .width(2.dp)
                 .fillMaxHeight()
                 .clip(CircleShape)
                 .background(accentColor)

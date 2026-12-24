@@ -17,6 +17,7 @@ import com.example.data.local.ImportHistoryEntity
 import com.example.data.local.ManualAssetEntity
 import com.example.data.local.ManualLiabilityEntity
 import com.example.data.local.MerchantRuleEntity
+import com.example.data.local.QuickTemplate
 import com.example.data.local.RecurringBillEntity
 import com.example.data.local.SakuDatabase
 import com.example.data.local.SavingsGoalEntity
@@ -143,6 +144,12 @@ class SakuViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _toastMessage = MutableStateFlow<String?>(null)
     val toastMessage: StateFlow<String?> = _toastMessage
+
+    private val _amountsHidden = MutableStateFlow(false)
+    val amountsHidden: StateFlow<Boolean> = _amountsHidden
+
+    private val _lastDeletedTx = MutableStateFlow<TransactionEntity?>(null)
+    val lastDeletedTx: StateFlow<TransactionEntity?> = _lastDeletedTx
 
     private val keystoreOk: Boolean = BackupCrypto.ensureKeystoreVaultKey()
 
@@ -284,6 +291,9 @@ class SakuViewModel(application: Application) : AndroidViewModel(application) {
 
     fun clearToast() { _toastMessage.value = null }
     fun showToast(msg: String) { _toastMessage.value = msg }
+
+    fun toggleHideAmounts() { _amountsHidden.value = !_amountsHidden.value }
+    fun clearLastDeletedTx() { _lastDeletedTx.value = null }
 
     fun unlockVault() { _isUnlocked.value = true }
     fun lockVault() { _isUnlocked.value = false }
@@ -512,12 +522,61 @@ class SakuViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun saveSplitTransactions(parts: List<TransactionEntity>, onDone: () -> Unit = {}) = viewModelScope.launch(Dispatchers.IO) {
+        try {
+            repo.saveSplitTransactions(parts)
+            parts.firstOrNull()?.let { first ->
+                prefsRepo.setLastUsedSelection(first.accountId, first.categoryId)
+            }
+            SakuQuickAddWidget.refreshAll(getApplication())
+            withContext(Dispatchers.Main) {
+                showToast("Split saved (${parts.size} items)")
+                onDone()
+            }
+        } catch (e: InsufficientBalanceException) {
+            withContext(Dispatchers.Main) {
+                showToast(e.message ?: "Insufficient balance")
+            }
+        }
+    }
+
+    fun saveQuickTemplate(template: QuickTemplate) = viewModelScope.launch {
+        prefsRepo.saveQuickTemplate(template)
+        showToast("Saved template \"${template.merchant}\"")
+    }
+
+    fun deleteQuickTemplate(id: String) = viewModelScope.launch {
+        prefsRepo.deleteQuickTemplate(id)
+        showToast("Template removed")
+    }
+
     fun deleteTransaction(id: Long, onDone: () -> Unit = {}) = viewModelScope.launch(Dispatchers.IO) {
+        val snapshot = uiState.value.transactions.firstOrNull { it.id == id }
         repo.deleteTransactionById(id)
         SakuQuickAddWidget.refreshAll(getApplication())
         withContext(Dispatchers.Main) {
-            showToast("Entry deleted")
+            if (snapshot != null) {
+                _lastDeletedTx.value = snapshot
+            } else {
+                showToast("Entry deleted")
+            }
             onDone()
+        }
+    }
+
+    fun undoDeleteTransaction() = viewModelScope.launch(Dispatchers.IO) {
+        val tx = _lastDeletedTx.value ?: return@launch
+        _lastDeletedTx.value = null
+        try {
+            repo.saveTransaction(tx.copy(id = 0L))
+            SakuQuickAddWidget.refreshAll(getApplication())
+            withContext(Dispatchers.Main) {
+                showToast("Entry restored")
+            }
+        } catch (e: InsufficientBalanceException) {
+            withContext(Dispatchers.Main) {
+                showToast(e.message ?: "Could not restore entry")
+            }
         }
     }
 

@@ -6,6 +6,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,8 +16,10 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -166,11 +171,27 @@ private fun SakuAppRoot(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: ""
     val snackbarHostState = remember { SnackbarHostState() }
+    val amountsHidden by viewModel.amountsHidden.collectAsStateWithLifecycle()
+    val lastDeletedTx by viewModel.lastDeletedTx.collectAsStateWithLifecycle()
 
     LaunchedEffect(toastMessage) {
         if (!toastMessage.isNullOrBlank()) {
             snackbarHostState.showSnackbar(toastMessage)
             viewModel.clearToast()
+        }
+    }
+
+    LaunchedEffect(lastDeletedTx) {
+        val deleted = lastDeletedTx ?: return@LaunchedEffect
+        val result = snackbarHostState.showSnackbar(
+            message = "Deleted ${deleted.merchant}",
+            actionLabel = "Undo",
+            duration = SnackbarDuration.Short
+        )
+        if (result == SnackbarResult.ActionPerformed) {
+            viewModel.undoDeleteTransaction()
+        } else {
+            viewModel.clearLastDeletedTx()
         }
     }
 
@@ -250,6 +271,10 @@ private fun SakuAppRoot(
             NavHost(
                 navController = navController,
                 startDestination = startDestination,
+                enterTransition = { fadeIn(animationSpec = tween(180)) },
+                exitTransition = { fadeOut(animationSpec = tween(150)) },
+                popEnterTransition = { fadeIn(animationSpec = tween(180)) },
+                popExitTransition = { fadeOut(animationSpec = tween(150)) },
                 modifier = Modifier.fillMaxSize()
             ) {
             // 01 — Welcome
@@ -345,7 +370,9 @@ private fun SakuAppRoot(
                         viewModel.updateWidgetVisibility(b, p, i, bg, r, ub, sub, nw, fc, ms)
                     },
                     onResetLayout = { viewModel.resetDashboardLayout() },
-                    onLoadSampleWorkspace = { viewModel.loadDemoWorkspaceAndEnter() }
+                    onLoadSampleWorkspace = { viewModel.loadDemoWorkspaceAndEnter() },
+                    amountsHidden = amountsHidden,
+                    onToggleHideAmounts = { viewModel.toggleHideAmounts() }
                 )
             }
 
@@ -356,7 +383,8 @@ private fun SakuAppRoot(
                     onShiftMonth = { viewModel.shiftMonth(it) },
                     onOpenAccounts = { navController.navigate(SakuRoutes.ACCOUNTS) },
                     onOpenImport = { navController.navigate(SakuRoutes.IMPORT) },
-                    onOpenTransaction = { id -> navController.navigate("tx_detail/$id") }
+                    onOpenTransaction = { id -> navController.navigate("tx_detail/$id") },
+                    amountsHidden = amountsHidden
                 )
             }
 
@@ -380,11 +408,19 @@ private fun SakuAppRoot(
                     defaultAccountId = state.prefs.lastAccountId,
                     defaultCategoryId = state.prefs.lastCategoryId.takeIf { it > 0L },
                     recentTransactions = state.transactions,
+                    savedTemplates = state.prefs.quickTemplates,
+                    onSaveTemplate = { viewModel.saveQuickTemplate(it) },
+                    onDeleteTemplate = { viewModel.deleteQuickTemplate(it) },
                     availableBalanceFor = { acctId -> viewModel.availableBalanceForAccount(acctId) },
                     suggestCategory = { merchant, type -> viewModel.suggestCategoryForMerchant(merchant, type) },
                     checkDuplicate = { a, amt, ts, ex -> viewModel.findDuplicate(a, amt, ts, ex) },
                     onSave = { tx ->
                         viewModel.saveTransaction(tx) {
+                            navController.popBackStack()
+                        }
+                    },
+                    onSaveSplit = { parts ->
+                        viewModel.saveSplitTransactions(parts) {
                             navController.popBackStack()
                         }
                     },

@@ -12,8 +12,21 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.example.ui.theme.AppThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import org.json.JSONArray
+import org.json.JSONObject
 
 private val Context.sakuDataStore: DataStore<Preferences> by preferencesDataStore(name = "saku_preferences")
+
+data class QuickTemplate(
+    val id: String,
+    val type: String = TransactionType.EXPENSE,
+    val merchant: String,
+    val amountSen: Long,
+    val categoryId: Long? = null,
+    val accountId: Long = 0L,
+    val toAccountId: Long? = null,
+    val notes: String = ""
+)
 
 data class UserPrefs(
     val onboardingCompleted: Boolean = false,
@@ -51,7 +64,8 @@ data class UserPrefs(
     val lastAccountId: Long = 0L,
     val lastCategoryId: Long = 0L,
     val backupReminderDays: Int = 30,
-    val lastBackupReminderTs: Long = 0L
+    val lastBackupReminderTs: Long = 0L,
+    val quickTemplates: List<QuickTemplate> = emptyList()
 )
 
 class UserPreferencesRepository(private val context: Context) {
@@ -92,6 +106,7 @@ class UserPreferencesRepository(private val context: Context) {
         val LAST_CATEGORY_ID = longPreferencesKey("last_category_id")
         val BACKUP_REMINDER_DAYS = intPreferencesKey("backup_reminder_days")
         val LAST_BACKUP_REMINDER_TS = longPreferencesKey("last_backup_reminder_ts")
+        val QUICK_TEMPLATES_JSON = stringPreferencesKey("quick_templates_json")
     }
 
     val prefsFlow: Flow<UserPrefs> = context.sakuDataStore.data.map { p ->
@@ -133,7 +148,8 @@ class UserPreferencesRepository(private val context: Context) {
             lastAccountId = p[Keys.LAST_ACCOUNT_ID] ?: 0L,
             lastCategoryId = p[Keys.LAST_CATEGORY_ID] ?: 0L,
             backupReminderDays = p[Keys.BACKUP_REMINDER_DAYS] ?: 30,
-            lastBackupReminderTs = p[Keys.LAST_BACKUP_REMINDER_TS] ?: 0L
+            lastBackupReminderTs = p[Keys.LAST_BACKUP_REMINDER_TS] ?: 0L,
+            quickTemplates = parseQuickTemplates(p[Keys.QUICK_TEMPLATES_JSON])
         )
     }
 
@@ -260,5 +276,79 @@ class UserPreferencesRepository(private val context: Context) {
 
     suspend fun setLastBackupReminderTs(ts: Long) {
         context.sakuDataStore.edit { it[Keys.LAST_BACKUP_REMINDER_TS] = ts }
+    }
+
+    suspend fun saveQuickTemplate(template: QuickTemplate) {
+        context.sakuDataStore.edit { p ->
+            val current = parseQuickTemplates(p[Keys.QUICK_TEMPLATES_JSON]).toMutableList()
+            current.removeAll {
+                it.id == template.id ||
+                    (it.merchant.equals(template.merchant, ignoreCase = true) &&
+                        it.type == template.type &&
+                        it.amountSen == template.amountSen &&
+                        it.categoryId == template.categoryId &&
+                        it.accountId == template.accountId)
+            }
+            current.add(0, template)
+            p[Keys.QUICK_TEMPLATES_JSON] = encodeQuickTemplates(current.take(12))
+        }
+    }
+
+    suspend fun deleteQuickTemplate(id: String) {
+        context.sakuDataStore.edit { p ->
+            val updated = parseQuickTemplates(p[Keys.QUICK_TEMPLATES_JSON]).filterNot { it.id == id }
+            p[Keys.QUICK_TEMPLATES_JSON] = encodeQuickTemplates(updated)
+        }
+    }
+
+    private fun parseQuickTemplates(raw: String?): List<QuickTemplate> {
+        if (raw.isNullOrBlank()) return emptyList()
+        return try {
+            val arr = JSONArray(raw)
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val obj = arr.optJSONObject(i) ?: continue
+                    val id = obj.optString("id")
+                    val merchant = obj.optString("merchant")
+                    val amountSen = obj.optLong("amountSen", 0L)
+                    if (id.isBlank() || merchant.isBlank() || amountSen <= 0L) continue
+                    val catId = if (obj.has("categoryId") && !obj.isNull("categoryId")) obj.optLong("categoryId") else null
+                    val toAcctId = if (obj.has("toAccountId") && !obj.isNull("toAccountId")) obj.optLong("toAccountId") else null
+                    add(
+                        QuickTemplate(
+                            id = id,
+                            type = obj.optString("type", TransactionType.EXPENSE),
+                            merchant = merchant,
+                            amountSen = amountSen,
+                            categoryId = catId,
+                            accountId = obj.optLong("accountId", 0L),
+                            toAccountId = toAcctId,
+                            notes = obj.optString("notes", "")
+                        )
+                    )
+                }
+            }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    private fun encodeQuickTemplates(list: List<QuickTemplate>): String {
+        val arr = JSONArray()
+        list.forEach { t ->
+            arr.put(
+                JSONObject().apply {
+                    put("id", t.id)
+                    put("type", t.type)
+                    put("merchant", t.merchant)
+                    put("amountSen", t.amountSen)
+                    if (t.categoryId != null) put("categoryId", t.categoryId)
+                    put("accountId", t.accountId)
+                    if (t.toAccountId != null) put("toAccountId", t.toAccountId)
+                    put("notes", t.notes)
+                }
+            )
+        }
+        return arr.toString()
     }
 }

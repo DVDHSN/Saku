@@ -63,9 +63,7 @@ import com.example.ui.SakuUiState
 import com.example.ui.components.BalanceSparklineChart
 import com.example.ui.components.EditorialSectionLabel
 import com.example.ui.components.HairlineUnderlineTabs
-import com.example.ui.components.SakuCategoryBadge
-import com.example.ui.components.SakuIcons
-import com.example.ui.components.SakuSurfaceCard
+import com.example.ui.components.LedgerDot
 import com.example.ui.theme.MonoSmallStyle
 import com.example.ui.theme.SakuTheme
 
@@ -150,56 +148,59 @@ fun AccountsOverviewScreen(
                 )
             }
 
-            // Net Liquidity Hero + 3-Segment Proportional Bar
+            // Net Liquidity Hero + 3-Segment Proportional Bar (open canvas)
             item {
                 val c = SakuTheme.colors
                 val (whole, frac) = MoneyFormatter.splitParts(state.totalBalanceSen)
-                SakuSurfaceCard(cornerRadius = 24.dp, elevation = 3.dp) {
-                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            EditorialSectionLabel(text = "Combined across ${summaries.size} accounts")
-                            Row(verticalAlignment = Alignment.Bottom) {
-                                Text(
-                                    text = CurrencyRegistry.symbolFor(currency),
-                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
-                                    color = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.padding(bottom = 5.dp, end = 4.dp)
-                                )
-                                Text(
-                                    whole,
-                                    style = MaterialTheme.typography.displayMedium.copy(fontSize = 34.sp),
-                                    color = MaterialTheme.colorScheme.onBackground,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    frac,
-                                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Normal),
-                                    color = c.textSecondary,
-                                    modifier = Modifier.padding(bottom = 3.dp)
-                                )
-                            }
-                        }
-
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(6.dp)
-                                .clip(CircleShape)
-                                .background(c.surfaceElevated),
-                            horizontalArrangement = Arrangement.spacedBy(2.dp)
-                        ) {
-                            if (bankTotal > 0L) Box(Modifier.weight(bankTotal.toFloat() / grandPos).fillMaxHeight().clip(CircleShape).background(c.positive))
-                            if (walletTotal > 0L) Box(Modifier.weight(walletTotal.toFloat() / grandPos).fillMaxHeight().clip(CircleShape).background(c.info))
-                            if (cashTotal > 0L) Box(Modifier.weight(cashTotal.toFloat() / grandPos).fillMaxHeight().clip(CircleShape).background(c.warning))
-                        }
-
-                        Row(modifier = Modifier.fillMaxWidth()) {
-                            AllocationLegend(c.positive, "Bank", bankTotal, currency, Modifier.weight(1f))
-                            AllocationLegend(c.info, "eWallet", walletTotal, currency, Modifier.weight(1f))
-                            AllocationLegend(c.warning, "Cash", cashTotal, currency, Modifier.weight(1f))
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        EditorialSectionLabel(text = "Combined across ${summaries.size} accounts")
+                        Row(verticalAlignment = Alignment.Bottom) {
+                            Text(
+                                text = CurrencyRegistry.symbolFor(currency),
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Normal),
+                                color = c.textSecondary,
+                                modifier = Modifier.padding(bottom = 5.dp, end = 4.dp)
+                            )
+                            Text(
+                                whole,
+                                style = MaterialTheme.typography.displayMedium.copy(
+                                    fontSize = 36.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    letterSpacing = (-1.4).sp
+                                ),
+                                color = MaterialTheme.colorScheme.onBackground,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                frac,
+                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Normal),
+                                color = c.textSecondary.copy(alpha = 0.72f),
+                                modifier = Modifier.padding(bottom = 3.dp)
+                            )
                         }
                     }
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(4.dp)
+                            .clip(CircleShape)
+                            .background(c.surfaceElevated),
+                        horizontalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        if (bankTotal > 0L) Box(Modifier.weight(bankTotal.toFloat() / grandPos).fillMaxHeight().clip(CircleShape).background(c.positive))
+                        if (walletTotal > 0L) Box(Modifier.weight(walletTotal.toFloat() / grandPos).fillMaxHeight().clip(CircleShape).background(c.info))
+                        if (cashTotal > 0L) Box(Modifier.weight(cashTotal.toFloat() / grandPos).fillMaxHeight().clip(CircleShape).background(c.warning))
+                    }
+
+                    Row(modifier = Modifier.fillMaxWidth()) {
+                        AllocationLegend(c.positive, "Bank", bankTotal, currency, Modifier.weight(1f))
+                        AllocationLegend(c.info, "eWallet", walletTotal, currency, Modifier.weight(1f))
+                        AllocationLegend(c.warning, "Cash", cashTotal, currency, Modifier.weight(1f))
+                    }
+                    HorizontalDivider(color = c.hairline.copy(alpha = 0.7f), thickness = 0.6.dp)
                 }
             }
 
@@ -237,46 +238,43 @@ fun AccountsOverviewScreen(
                         modifier = Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        SakuSurfaceCard(cornerRadius = 22.dp, elevation = 2.dp) {
-                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                                        EditorialSectionLabel(text = "Selected${if (acct.lastFour.isNotBlank()) " · •••• ${acct.lastFour}" else ""}")
-                                        Text(
-                                            "${acct.name} · 30d",
-                                            style = MaterialTheme.typography.titleMedium,
-                                            color = MaterialTheme.colorScheme.onBackground,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                    TextButton(onClick = { editingAccount = acct }) {
-                                        Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(16.dp), tint = c.textSecondary)
-                                        Spacer(modifier = Modifier.width(4.dp))
-                                        Text("Edit", color = MaterialTheme.colorScheme.primary)
-                                    }
-                                }
-
-                                BalanceSparklineChart(values = spark, lineColor = sparkColor)
-                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text(
-                                        "30d ago · ${MoneyFormatter.formatCompact(spark.firstOrNull() ?: acct.startingBalanceSen, currency)}",
-                                        style = MonoSmallStyle,
-                                        color = c.textSecondary,
-                                        maxLines = 1
-                                    )
-                                    Text(
-                                        "Now · ${MoneyFormatter.formatCompact(selectedSummary.currentBalanceSen, currency)}",
-                                        style = MonoSmallStyle,
-                                        color = sparkColor,
-                                        maxLines = 1
-                                    )
-                                }
+                        HorizontalDivider(color = c.hairline.copy(alpha = 0.7f), thickness = 0.6.dp)
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                                EditorialSectionLabel(text = "Selected${if (acct.lastFour.isNotBlank()) " · •••• ${acct.lastFour}" else ""}")
+                                Text(
+                                    "${acct.name} · 30d",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onBackground,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
                             }
+                            TextButton(onClick = { editingAccount = acct }) {
+                                Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(16.dp), tint = c.textSecondary)
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("Edit", color = MaterialTheme.colorScheme.primary)
+                            }
+                        }
+
+                        BalanceSparklineChart(values = spark, lineColor = sparkColor)
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(
+                                "30d ago · ${MoneyFormatter.formatCompact(spark.firstOrNull() ?: acct.startingBalanceSen, currency)}",
+                                style = MonoSmallStyle,
+                                color = c.textSecondary,
+                                maxLines = 1
+                            )
+                            Text(
+                                "Now · ${MoneyFormatter.formatCompact(selectedSummary.currentBalanceSen, currency)}",
+                                style = MonoSmallStyle,
+                                color = sparkColor,
+                                maxLines = 1
+                            )
                         }
 
                         HorizontalDivider(color = SakuTheme.colors.hairline, thickness = 0.8.dp)
@@ -430,33 +428,30 @@ private fun AccountListRow(
 ) {
     val acct = summary.account
     val c = SakuTheme.colors
-    val (badgeTint, badgeContainer) = when (acct.type) {
-        AccountType.EWALLET -> c.info to c.infoTint
-        AccountType.CASH, AccountType.CUSTOM -> c.warning to c.warningTint
-        else -> c.positive to c.accentTint
+    val badgeTint = when (acct.type) {
+        AccountType.EWALLET -> c.info
+        AccountType.CASH, AccountType.CUSTOM -> c.warning
+        else -> c.positive
     }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .minimumInteractiveComponentSize()
             .clickable(onClick = onClick)
-            .padding(vertical = 12.dp),
+            .padding(vertical = 13.dp, horizontal = 2.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SakuCategoryBadge(
-                icon = SakuIcons.forAccount(acct.type),
-                contentDescription = acct.name,
-                tint = badgeTint,
-                containerColor = if (selected) badgeTint.copy(alpha = 0.22f) else badgeContainer,
-                size = 38.dp
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            LedgerDot(
+                color = badgeTint,
+                size = if (selected) 9.dp else 7.dp
             )
             Column {
                 Text(
                     acct.name,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+                    style = MaterialTheme.typography.bodyLarge.copy(
+                        fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal
                     ),
                     color = MaterialTheme.colorScheme.onBackground
                 )

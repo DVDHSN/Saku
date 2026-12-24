@@ -115,6 +115,36 @@ class SakuRepository(private val dao: SakuDao) {
         return id
     }
 
+    suspend fun saveSplitTransactions(parts: List<TransactionEntity>) {
+        if (parts.isEmpty()) return
+        val first = parts.first()
+        val totalSen = parts.sumOf { it.amountSen }
+        if (first.type != TransactionType.INCOME) {
+            val allTxs = dao.getAllTransactions()
+            val account = dao.getAllAccounts().firstOrNull { it.id == first.accountId }
+            if (account != null) {
+                val err = FinanceCalculators.validateOutgoingBalance(
+                    account = account,
+                    type = first.type,
+                    amountSen = totalSen,
+                    currencyCode = first.currency,
+                    transactions = allTxs
+                )
+                if (err != null) {
+                    val avail = FinanceCalculators.computeAvailableBalanceSen(account, allTxs)
+                    throw InsufficientBalanceException(account.name, avail, totalSen, first.currency)
+                }
+            }
+        }
+        val now = System.currentTimeMillis()
+        parts.forEach { tx ->
+            dao.insertTransaction(tx.copy(id = 0L, createdAt = now, updatedAt = now))
+            tx.tagsCsv.split(",").map { it.trim().removePrefix("#") }.filter { it.isNotEmpty() }.forEach {
+                dao.insertTag(TagEntity(name = it.lowercase()))
+            }
+        }
+    }
+
     suspend fun deleteTransactionById(id: Long) {
         val tx = dao.getTransactionById(id)
         ReceiptOcrEngine.deleteReceiptFile(tx?.receiptPath)

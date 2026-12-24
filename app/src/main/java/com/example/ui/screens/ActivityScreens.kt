@@ -37,6 +37,9 @@ import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.UploadFile
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -45,6 +48,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -80,6 +84,9 @@ import com.example.ui.theme.SakuTheme
 /**
  * 05. Transaction History (Activity) — Swiss Ledger Minimalism
  */
+private enum class ActivityScope { MONTH, ALL_TIME, RANGE }
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TransactionHistoryScreen(
     state: SakuUiState,
@@ -87,9 +94,16 @@ fun TransactionHistoryScreen(
     onOpenAccounts: () -> Unit,
     onOpenImport: () -> Unit,
     onOpenTransaction: (Long) -> Unit,
+    amountsHidden: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     var searchQuery by remember { mutableStateOf("") }
+    var scopeMode by remember { mutableStateOf(ActivityScope.MONTH) }
+    var customStartMillis by remember { mutableStateOf(System.currentTimeMillis() - 30L * 86_400_000L) }
+    var customEndMillis by remember { mutableStateOf(System.currentTimeMillis()) }
+    var showStartPicker by remember { mutableStateOf(false) }
+    var showEndPicker by remember { mutableStateOf(false) }
+    var selectedTypeFilter by remember { mutableStateOf<String?>(null) }
     var selectedCategoryId by remember { mutableStateOf<Long?>(null) }
     var selectedAccountId by remember { mutableStateOf<Long?>(null) }
     var showSearch by remember { mutableStateOf(false) }
@@ -105,10 +119,21 @@ fun TransactionHistoryScreen(
         DateHelpers.monthRangeMillis(state.selectedMonthKey)
     }
 
-    val filtered = remember(state.transactions, state.selectedMonthKey, searchQuery, selectedCategoryId, selectedAccountId) {
+    val filtered = remember(
+        state.transactions, state.selectedMonthKey, scopeMode,
+        customStartMillis, customEndMillis,
+        searchQuery, selectedTypeFilter, selectedCategoryId, selectedAccountId
+    ) {
         val q = searchQuery.trim().lowercase()
+        val rangeLo = minOf(customStartMillis, customEndMillis) - 86_400_000L
+        val rangeHi = maxOf(customStartMillis, customEndMillis) + 86_400_000L
         state.transactions.filter { tx ->
-            val inMonth = tx.timestamp in monthStart..monthEnd
+            val inPeriod = when (scopeMode) {
+                ActivityScope.ALL_TIME -> true
+                ActivityScope.RANGE -> tx.timestamp in rangeLo..rangeHi
+                ActivityScope.MONTH -> tx.timestamp in monthStart..monthEnd
+            }
+            val matchType = selectedTypeFilter == null || tx.type == selectedTypeFilter
             val matchCat = selectedCategoryId == null || tx.categoryId == selectedCategoryId
             val matchAcct = selectedAccountId == null || tx.accountId == selectedAccountId || tx.toAccountId == selectedAccountId
             val matchQuery = q.isEmpty() ||
@@ -116,7 +141,17 @@ fun TransactionHistoryScreen(
                 tx.notes.lowercase().contains(q) ||
                 tx.tagsCsv.lowercase().contains(q) ||
                 (catMap[tx.categoryId]?.name?.lowercase()?.contains(q) == true)
-            inMonth && matchCat && matchAcct && matchQuery
+            inPeriod && matchType && matchCat && matchAcct && matchQuery
+        }
+    }
+    val hasActiveFilter = scopeMode != ActivityScope.MONTH || selectedTypeFilter != null || selectedCategoryId != null || selectedAccountId != null
+    val filteredNet = remember(filtered) {
+        filtered.sumOf { tx ->
+            when (tx.type) {
+                TransactionType.INCOME -> tx.amountSen
+                TransactionType.EXPENSE -> -tx.amountSen
+                else -> 0L
+            }
         }
     }
 
@@ -137,7 +172,6 @@ fun TransactionHistoryScreen(
         ) {
             // Minimal Header: Activity + Search / Filter / Import toggles
             item {
-                val hasActiveFilter = selectedCategoryId != null || selectedAccountId != null
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -190,7 +224,6 @@ fun TransactionHistoryScreen(
 
             // Collapsible search & filters + warm month summary strip
             item {
-                val hasActiveFilter = selectedCategoryId != null || selectedAccountId != null
                 Column(modifier = Modifier.fillMaxWidth()) {
                     AnimatedVisibility(visible = showSearch || searchQuery.isNotEmpty()) {
                         Row(
@@ -255,10 +288,51 @@ fun TransactionHistoryScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             UnderlineFilterChip(
-                                label = DateHelpers.formatMonthLabel(state.selectedMonthKey),
-                                active = true,
+                                label = "All",
+                                active = selectedTypeFilter == null,
+                                showDropdown = false,
+                                onClick = { selectedTypeFilter = null }
+                            )
+                            UnderlineFilterChip(
+                                label = "Expense",
+                                active = selectedTypeFilter == TransactionType.EXPENSE,
+                                showDropdown = false,
+                                onClick = { selectedTypeFilter = if (selectedTypeFilter == TransactionType.EXPENSE) null else TransactionType.EXPENSE }
+                            )
+                            UnderlineFilterChip(
+                                label = "Income",
+                                active = selectedTypeFilter == TransactionType.INCOME,
+                                showDropdown = false,
+                                onClick = { selectedTypeFilter = if (selectedTypeFilter == TransactionType.INCOME) null else TransactionType.INCOME }
+                            )
+                            UnderlineFilterChip(
+                                label = "Transfer",
+                                active = selectedTypeFilter == TransactionType.TRANSFER,
+                                showDropdown = false,
+                                onClick = { selectedTypeFilter = if (selectedTypeFilter == TransactionType.TRANSFER) null else TransactionType.TRANSFER }
+                            )
+                            UnderlineFilterChip(
+                                label = "All time",
+                                active = scopeMode == ActivityScope.ALL_TIME,
+                                showDropdown = false,
+                                onClick = { scopeMode = if (scopeMode == ActivityScope.ALL_TIME) ActivityScope.MONTH else ActivityScope.ALL_TIME }
+                            )
+                            UnderlineFilterChip(
+                                label = if (scopeMode == ActivityScope.RANGE) {
+                                    "${DateHelpers.formatDayMonth(minOf(customStartMillis, customEndMillis))} – ${DateHelpers.formatDayMonth(maxOf(customStartMillis, customEndMillis))}"
+                                } else "Range",
+                                active = scopeMode == ActivityScope.RANGE,
                                 showDropdown = true,
-                                onClick = { showMonthFilter = true }
+                                onClick = { showStartPicker = true }
+                            )
+                            UnderlineFilterChip(
+                                label = DateHelpers.formatMonthLabel(state.selectedMonthKey),
+                                active = scopeMode == ActivityScope.MONTH,
+                                showDropdown = true,
+                                onClick = {
+                                    scopeMode = ActivityScope.MONTH
+                                    showMonthFilter = true
+                                }
                             )
                             UnderlineFilterChip(
                                 label = selectedCategoryId?.let { catMap[it]?.name } ?: "Category",
@@ -285,41 +359,57 @@ fun TransactionHistoryScreen(
                         }
                     }
 
-                    // Warm rounded month summary strip (sage income / terracotta expense)
-                    Surface(
-                        onClick = { showMonthFilter = true },
-                        shape = RoundedCornerShape(16.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        shadowElevation = 1.dp,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = DateHelpers.formatMonthLabel(state.selectedMonthKey),
-                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    // Open-canvas hairline month summary bar (sage income / terracotta expense)
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        HorizontalDivider(color = SakuTheme.colors.hairline.copy(alpha = 0.65f), thickness = 0.6.dp)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .minimumInteractiveComponentSize()
+                                .clickable { showMonthFilter = true }
+                                .padding(vertical = 12.dp, horizontal = 2.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             Text(
-                                text = MoneyFormatter.format(state.monthIncomeSen, currency, includeDecimals = false, showSign = true),
-                                style = MaterialTheme.typography.labelMedium.copy(fontFamily = FiraCode, fontWeight = FontWeight.SemiBold),
-                                color = if (state.monthIncomeSen > 0L) SakuTheme.colors.positive else SakuTheme.colors.textSecondary,
-                                maxLines = 1
+                                text = if (hasActiveFilter || searchQuery.isNotBlank()) {
+                                    "${filtered.size} match${if (filtered.size == 1) "" else "es"}"
+                                } else {
+                                    DateHelpers.formatMonthLabel(state.selectedMonthKey)
+                                },
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium),
+                                color = MaterialTheme.colorScheme.onBackground
                             )
-                            Text(
-                                text = MoneyFormatter.format(-state.monthExpenseSen, currency, includeDecimals = false),
-                                style = MaterialTheme.typography.labelMedium.copy(fontFamily = FiraCode, fontWeight = FontWeight.SemiBold),
-                                color = if (state.monthExpenseSen > 0L) SakuTheme.colors.negative else SakuTheme.colors.textSecondary,
-                                maxLines = 1
-                            )
+                            if (hasActiveFilter || searchQuery.isNotBlank()) {
+                                Text(
+                                    text = if (amountsHidden) "••••" else MoneyFormatter.format(filteredNet, currency, showSign = filteredNet != 0L),
+                                    style = MaterialTheme.typography.labelMedium.copy(fontFamily = FiraCode, fontWeight = FontWeight.Medium),
+                                    color = when {
+                                        amountsHidden -> SakuTheme.colors.textSecondary
+                                        filteredNet > 0L -> SakuTheme.colors.positive
+                                        filteredNet < 0L -> SakuTheme.colors.negative
+                                        else -> SakuTheme.colors.textSecondary
+                                    },
+                                    maxLines = 1
+                                )
+                            } else {
+                                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                    Text(
+                                        text = if (amountsHidden) "+••••" else MoneyFormatter.format(state.monthIncomeSen, currency, includeDecimals = false, showSign = true),
+                                        style = MaterialTheme.typography.labelMedium.copy(fontFamily = FiraCode, fontWeight = FontWeight.Medium),
+                                        color = if (state.monthIncomeSen > 0L && !amountsHidden) SakuTheme.colors.positive else SakuTheme.colors.textSecondary,
+                                        maxLines = 1
+                                    )
+                                    Text(
+                                        text = if (amountsHidden) "-••••" else MoneyFormatter.format(-state.monthExpenseSen, currency, includeDecimals = false),
+                                        style = MaterialTheme.typography.labelMedium.copy(fontFamily = FiraCode, fontWeight = FontWeight.Medium),
+                                        color = if (state.monthExpenseSen > 0L && !amountsHidden) SakuTheme.colors.negative else SakuTheme.colors.textSecondary,
+                                        maxLines = 1
+                                    )
+                                }
+                            }
                         }
-                    }
+                        HorizontalDivider(color = SakuTheme.colors.hairline.copy(alpha = 0.65f), thickness = 0.6.dp)
                     }
                 }
             }
@@ -350,9 +440,11 @@ fun TransactionHistoryScreen(
                             color = SakuTheme.colors.textSecondary,
                             textAlign = TextAlign.Center
                         )
-                        if (searchQuery.isNotEmpty() || selectedCategoryId != null || selectedAccountId != null) {
+                        if (searchQuery.isNotEmpty() || hasActiveFilter) {
                             TextButton(onClick = {
                                 searchQuery = ""
+                                scopeMode = ActivityScope.MONTH
+                                selectedTypeFilter = null
                                 selectedCategoryId = null
                                 selectedAccountId = null
                             }) {
@@ -389,9 +481,10 @@ fun TransactionHistoryScreen(
                                     color = MaterialTheme.colorScheme.onBackground
                                 )
                                 Text(
-                                    text = MoneyFormatter.format(dayNet, currency, showSign = dayNet != 0L),
+                                    text = if (amountsHidden) "••••" else MoneyFormatter.format(dayNet, currency, showSign = dayNet != 0L),
                                     style = MonoSmallStyle,
                                     color = when {
+                                        amountsHidden -> SakuTheme.colors.textSecondary
                                         dayNet > 0L -> SakuTheme.colors.positive
                                         dayNet < 0L -> SakuTheme.colors.negative
                                         else -> SakuTheme.colors.textSecondary
@@ -406,13 +499,14 @@ fun TransactionHistoryScreen(
                                     categoryIconKey = if (tx.type == TransactionType.TRANSFER) "transfer" else catMap[tx.categoryId]?.iconKey ?: "category",
                                     accountName = acctMap[tx.accountId]?.name ?: "Account",
                                     currencyCode = currency,
-                                    onClick = { onOpenTransaction(tx.id) }
+                                    onClick = { onOpenTransaction(tx.id) },
+                                    amountsHidden = amountsHidden
                                 )
                                 if (idx < txs.lastIndex) {
                                     HorizontalDivider(
-                                        color = SakuTheme.colors.hairline.copy(alpha = 0.7f),
+                                        color = SakuTheme.colors.hairline.copy(alpha = 0.5f),
                                         thickness = 0.6.dp,
-                                        modifier = Modifier.padding(start = 54.dp)
+                                        modifier = Modifier.padding(start = 23.dp)
                                     )
                                 }
                             }
@@ -420,6 +514,40 @@ fun TransactionHistoryScreen(
                     }
                 }
             }
+        }
+    }
+
+    if (showStartPicker) {
+        val pickerState = rememberDatePickerState(initialSelectedDateMillis = customStartMillis)
+        DatePickerDialog(
+            onDismissRequest = { showStartPicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    pickerState.selectedDateMillis?.let { customStartMillis = it }
+                    showStartPicker = false
+                    showEndPicker = true
+                }) { Text("Next: End date") }
+            },
+            dismissButton = { TextButton(onClick = { showStartPicker = false }) { Text("Cancel") } }
+        ) {
+            DatePicker(state = pickerState, title = { Text("Start date", modifier = Modifier.padding(20.dp)) })
+        }
+    }
+
+    if (showEndPicker) {
+        val pickerState = rememberDatePickerState(initialSelectedDateMillis = customEndMillis)
+        DatePickerDialog(
+            onDismissRequest = { showEndPicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    pickerState.selectedDateMillis?.let { customEndMillis = it }
+                    scopeMode = ActivityScope.RANGE
+                    showEndPicker = false
+                }) { Text("Apply range") }
+            },
+            dismissButton = { TextButton(onClick = { showEndPicker = false }) { Text("Cancel") } }
+        ) {
+            DatePicker(state = pickerState, title = { Text("End date", modifier = Modifier.padding(20.dp)) })
         }
     }
 
@@ -745,10 +873,10 @@ fun TransactionDetailsScreen(
                 }
                 Surface(
                     onClick = { confirmDelete = true },
-                    shape = RoundedCornerShape(4.dp),
+                    shape = RoundedCornerShape(12.dp),
                     color = Color.Transparent,
                     contentColor = SakuTheme.colors.negative,
-                    border = androidx.compose.foundation.BorderStroke(0.8.dp, SakuTheme.colors.hairline),
+                    border = androidx.compose.foundation.BorderStroke(0.7.dp, SakuTheme.colors.hairline),
                     modifier = Modifier.weight(1f).height(48.dp).testTag("tx_detail_delete_btn")
                 ) {
                     Box(contentAlignment = Alignment.Center) {

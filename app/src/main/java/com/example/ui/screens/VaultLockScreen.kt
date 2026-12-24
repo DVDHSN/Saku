@@ -1,6 +1,11 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,14 +20,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Backspace
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,7 +42,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.security.BackupCrypto
 import com.example.ui.components.EditorialSectionLabel
-import com.example.ui.components.SakuCategoryBadge
 import com.example.ui.theme.FiraCode
 import com.example.ui.theme.SakuTheme
 
@@ -52,9 +56,9 @@ fun VaultLockScreen(
     var error by remember { mutableStateOf<String?>(null) }
 
     fun press(digit: String) {
-        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         error = null
         if (digit == "BACK") {
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             entered = entered.dropLast(1)
             return
         }
@@ -62,11 +66,15 @@ fun VaultLockScreen(
             entered += digit
             if (entered.length == 4) {
                 if (BackupCrypto.verifyPin(entered, storedPinHash)) {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     onUnlocked()
                 } else {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     error = "Incorrect PIN. Try again."
                     entered = ""
                 }
+            } else {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             }
         }
     }
@@ -83,64 +91,82 @@ fun VaultLockScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .widthIn(max = 460.dp)
-                .padding(24.dp),
+                .padding(horizontal = 24.dp, vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                SakuCategoryBadge(
-                    icon = Icons.Outlined.Lock,
-                    contentDescription = "Locked vault",
-                    tint = MaterialTheme.colorScheme.primary,
-                    containerColor = c.accentTint,
-                    size = 58.dp
-                )
-                EditorialSectionLabel(text = "Saku Local Vault")
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .background(c.accentTint.copy(alpha = 0.6f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Lock,
+                        contentDescription = "Locked vault",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+                EditorialSectionLabel(text = "Saku vault")
                 Text(
                     "Enter PIN to unlock",
-                    style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.SemiBold),
+                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Medium),
                     color = MaterialTheme.colorScheme.onBackground
                 )
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                Spacer(modifier = Modifier.height(10.dp))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(20.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     repeat(4) { i ->
                         val filled = i < entered.length
+                        val dotSize by animateDpAsState(
+                            targetValue = if (filled) 12.dp else 8.dp,
+                            animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f),
+                            label = "pin_dot_size_$i"
+                        )
+                        val dotColor by animateColorAsState(
+                            targetValue = when {
+                                error != null -> c.negative
+                                filled -> MaterialTheme.colorScheme.primary
+                                else -> c.hairline
+                            },
+                            label = "pin_dot_color_$i"
+                        )
                         Box(
                             modifier = Modifier
-                                .size(if (filled) 14.dp else 12.dp)
+                                .size(dotSize)
                                 .clip(CircleShape)
-                                .background(
-                                    if (error != null) c.negative
-                                    else if (filled) MaterialTheme.colorScheme.primary
-                                    else c.surfaceElevated
-                                )
+                                .background(dotColor)
                         )
                     }
                 }
-                if (error != null) {
-                    Surface(
-                        shape = CircleShape,
-                        color = c.negativeTint
-                    ) {
-                        Text(
-                            text = error!!,
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
-                            color = c.negative,
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
-                        )
-                    }
-                }
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = error ?: "",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = c.negative,
+                    modifier = Modifier.height(18.dp)
+                )
             }
 
             Column(
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
+                HorizontalDivider(
+                    color = c.hairline.copy(alpha = 0.55f),
+                    thickness = 0.6.dp,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
                 listOf(
                     listOf("1", "2", "3"),
                     listOf("4", "5", "6"),
@@ -149,37 +175,40 @@ fun VaultLockScreen(
                 ).forEach { row ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.SpaceEvenly
                     ) {
                         row.forEach { d ->
                             if (d.isEmpty()) {
-                                Spacer(modifier = Modifier.weight(1f))
+                                Spacer(modifier = Modifier.weight(1f).height(64.dp))
                             } else {
                                 val isBack = d == "BACK"
-                                Surface(
-                                    onClick = { press(d) },
-                                    shape = RoundedCornerShape(18.dp),
-                                    color = if (isBack) c.accentTint.copy(alpha = 0.65f) else c.surfaceElevated,
-                                    contentColor = if (isBack) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                Box(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(62.dp)
+                                        .height(64.dp)
+                                        .clip(CircleShape)
+                                        .clickable(
+                                            interactionSource = remember { MutableInteractionSource() },
+                                            indication = ripple(bounded = false, radius = 34.dp)
+                                        ) { press(d) },
+                                    contentAlignment = Alignment.Center
                                 ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        if (isBack) {
-                                            Icon(
-                                                Icons.AutoMirrored.Outlined.Backspace,
-                                                contentDescription = "Delete digit"
-                                            )
-                                        } else {
-                                            Text(
-                                                d,
-                                                style = MaterialTheme.typography.headlineSmall.copy(
-                                                    fontFamily = FiraCode,
-                                                    fontWeight = FontWeight.SemiBold
-                                                )
-                                            )
-                                        }
+                                    if (isBack) {
+                                        Icon(
+                                            imageVector = Icons.AutoMirrored.Outlined.Backspace,
+                                            contentDescription = "Delete digit",
+                                            tint = c.textSecondary,
+                                            modifier = Modifier.size(21.dp)
+                                        )
+                                    } else {
+                                        Text(
+                                            text = d,
+                                            style = MaterialTheme.typography.headlineMedium.copy(
+                                                fontFamily = FiraCode,
+                                                fontWeight = FontWeight.Normal
+                                            ),
+                                            color = MaterialTheme.colorScheme.onBackground
+                                        )
                                     }
                                 }
                             }
